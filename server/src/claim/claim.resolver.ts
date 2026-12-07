@@ -11,7 +11,7 @@ export class ClaimResolver {
   @Mutation(() => Claim)
   createClaim(
     @Args('createClaimInput') createClaimInput: CreateClaimInput,
-  ): Promise<Claim | null> {
+  ): Promise<Claim> {
     return this.claimService.create(createClaimInput);
   }
 

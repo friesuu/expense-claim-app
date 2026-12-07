@@ -7,13 +7,14 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriverConfig } from '@nestjs/apollo';
 import { graphqlConfig } from './config/graphql.config.js';
 import { ExpenseTypeModule } from './expense-type/expense-type.module.js';
-
+import { ClaimModule } from './claim/claim.module.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forRootAsync({useFactory: databaseConfig}),
+    TypeOrmModule.forRootAsync({ useFactory: databaseConfig }),
     GraphQLModule.forRoot<ApolloDriverConfig>(graphqlConfig()),
-    ExpenseTypeModule
+    ExpenseTypeModule,
+    ClaimModule,
   ],
   controllers: [AppController],
   providers: [AppService],

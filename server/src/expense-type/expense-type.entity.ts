@@ -4,12 +4,12 @@ import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 @ObjectType()
 @Entity('expense_type')
 export class ExpenseType {
-  @Field()
+  @Field(() => ID)
   @PrimaryGeneratedColumn('uuid', { name: 'expense_type_id' })
   expenseTypeId!: string;
 
   @Field()
-  @Column({ name: 'type_name', type: 'text', nullable: true })
+  @Column({ name: 'type_name', type: 'text' })
   typeName!: string;
 
   @Field()

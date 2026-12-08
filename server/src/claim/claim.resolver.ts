@@ -1,4 +1,12 @@
-import { Resolver, Query, Mutation, Args, ID, ResolveField, Parent } from '@nestjs/graphql';
+import {
+  Resolver,
+  Query,
+  Mutation,
+  Args,
+  ID,
+  ResolveField,
+  Parent,
+} from '@nestjs/graphql';
 import { ClaimService } from './claim.service.js';
 import { Claim } from './entities/claim.entity.js';
 import { CreateClaimInput } from './dto/create-claim.input.js';
@@ -16,8 +24,8 @@ import { RejectClaimInput } from './dto/reject-claim.input.js';
 @UseGuards(CurrentUserGuard)
 export class ClaimResolver {
   constructor(
-    private readonly claimService: ClaimService, 
-    private readonly expenseService:ExpenseService
+    private readonly claimService: ClaimService,
+    private readonly expenseService: ExpenseService,
   ) {}
 
   @Mutation(() => Claim)
@@ -81,5 +89,13 @@ export class ClaimResolver {
     @CurrentUser() currentUser: User,
   ): Promise<Claim> {
     return this.claimService.reject(input, currentUser);
+  }
+
+  // Rule 16: worked out on the server from the expenses, never sent by the screen.
+  @ResolveField(() => String, {
+    description: 'Total in RM, exact to the cent, e.g. "30.30"',
+  })
+  total(@Parent() claim: Claim): Promise<string> {
+    return this.expenseService.totalFor(claim.claimId);
   }
 }

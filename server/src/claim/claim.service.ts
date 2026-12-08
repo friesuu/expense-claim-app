@@ -106,21 +106,24 @@ export class ClaimService {
     }
   }
 
-  async updateTitle(input: UpdateClaimInput, currentUser: User): Promise<Claim> {
+  async updateTitle(
+    input: UpdateClaimInput,
+    currentUser: User,
+  ): Promise<Claim> {
     const claim = await this.findOneFor(input.claimId, currentUser);
     this.assertCanEdit(claim, currentUser);
 
     if (input.title !== undefined) claim.title = input.title; // Prevents title from being wiped when other fields are changed in the future
     return this.claimRepository.save(claim);
   }
-  
+
   // Rule covered: resending, accepting and rejecting rules
-  
+
   // Rule 4: send a draft (or resend a rejected claim) to the managers.
   // Rule 14: sending clears any old decision and reason.
   async send(claimId: string, currentUser: User): Promise<Claim> {
     const claim = await this.findOneFor(claimId, currentUser);
-    this.assertCanEdit(claim, currentUser);   // owner only; not already sent or approved
+    this.assertCanEdit(claim, currentUser); // owner only; not already sent or approved
 
     if (!claim.title) {
       throw new BadRequestException('Add a title before sending.');
@@ -163,9 +166,17 @@ export class ClaimService {
   // Rules 10, 11, 12: only a manager, only a sent claim, never their own.
   // Throws if the decision isn't allowed; does nothing if it is.
   private assertCanDecide(claim: Claim, user: User): void {
-    if (user.role !== UserRole.MANAGER) throw new ForbiddenException('Only managers can approve or reject claims.');
-    if (claim.status !== ClaimStatus.SUBMITTED) throw new BadRequestException('Only sent claims can be approved or rejected.');
-    if (claim.ownerId === user.userId) throw new ForbiddenException("You can't approve or reject your own claim.");
+    if (user.role !== UserRole.MANAGER)
+      throw new ForbiddenException(
+        'Only managers can approve or reject claims.',
+      );
+    if (claim.status !== ClaimStatus.SUBMITTED)
+      throw new BadRequestException(
+        'Only sent claims can be approved or rejected.',
+      );
+    if (claim.ownerId === user.userId)
+      throw new ForbiddenException(
+        "You can't approve or reject your own claim.",
+      );
   }
-
 }

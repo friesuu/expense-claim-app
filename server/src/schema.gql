@@ -25,6 +25,11 @@ type Claim {
   rejectionReason: String
   status: ClaimStatus!
   title: String
+
+  """
+  Total in RM, exact to the cent, e.g. "30.30"
+  """
+  total: String!
 }
 
 enum ClaimStatus {

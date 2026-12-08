@@ -10,7 +10,11 @@ import { ExpenseTypeModule } from '../expense-type/expense-type.module.js';
 import { Expense } from './expense/expense.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Claim, Expense]), UserModule, ExpenseTypeModule],
+  imports: [
+    TypeOrmModule.forFeature([Claim, Expense]),
+    UserModule,
+    ExpenseTypeModule,
+  ],
   providers: [ClaimResolver, ClaimService, ExpenseResolver, ExpenseService],
 })
 export class ClaimModule {}

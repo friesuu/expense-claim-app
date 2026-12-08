@@ -11,6 +11,7 @@ import { AddExpenseInput } from './dto/add-expense.input.js';
 import { ClaimService } from '../claim.service.js';
 import { ExpenseTypeService } from '../../expense-type/expense-type.service.js';
 import { User } from '../../user/entities/user.entity.js';
+import { sumAmounts } from '../../common/money.js';
 
 // Today's date in Malaysia as 'YYYY-MM-DD' (the server's own clock may use another time zone).
 function todayInMalaysia(): string {
@@ -92,5 +93,12 @@ export class ExpenseService {
 
     await this.expenseRepository.delete({ expenseId });
     return true;
+  }
+
+  // Claim totol rule
+  // Rule 16: the claim's total in RM, exact to the cent.
+  async totalFor(claimId: string): Promise<string> {
+    const expenses = await this.findByClaim(claimId);
+    return sumAmounts(expenses.map((expense) => expense.amount));
   }
 }

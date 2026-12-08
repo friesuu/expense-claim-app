@@ -13,5 +13,9 @@ export class ExpenseTypeService {
   findAll(): Promise<ExpenseType[]> {
     return this.expenseTypeRepository.find({ order: { typeName: 'ASC' } });
   }
+
+  findOne(expenseTypeId: string): Promise<ExpenseType | null> {
+    return this.expenseTypeRepository.findOneBy({ expenseTypeId });
+  }
   // one method per job: find, create, and so on
 }

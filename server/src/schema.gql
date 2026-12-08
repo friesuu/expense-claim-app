@@ -2,11 +2,25 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input AddExpenseInput {
+  """
+  Amount in RM, e.g. "10.50"
+  """
+  amount: String!
+  claimId: ID!
+  description: String!
+
+  """YYYY-MM-DD"""
+  expenseDate: String!
+  expenseTypeId: ID!
+}
+
 type Claim {
   claimId: ID!
   createdAt: DateTime!
   decidedAt: DateTime
   decidedById: ID
+  expenses: [Expense!]!
   ownerId: ID!
   rejectionReason: String
   status: ClaimStatus!
@@ -21,7 +35,6 @@ enum ClaimStatus {
 }
 
 input CreateClaimInput {
-  ownerId: ID!
   title: String
 }
 
@@ -30,6 +43,15 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type Expense {
+  amount: String!
+  claimId: ID!
+  description: String!
+  expenseDate: String!
+  expenseId: ID!
+  expenseTypeId: ID!
+}
+
 type ExpenseType {
   expenseTypeId: ID!
   isActive: Boolean!
@@ -37,10 +59,26 @@ type ExpenseType {
 }
 
 type Mutation {
+  addExpense(input: AddExpenseInput!): Expense!
   createClaim(createClaimInput: CreateClaimInput!): Claim!
+  removeExpense(expenseId: ID!): Boolean!
 }
 
 type Query {
-  claim(claimId: ID!): Claim
+  claim(claimId: ID!): Claim!
+  claims(status: ClaimStatus): [Claim!]!
   expenseTypes: [ExpenseType!]!
+  user(userId: ID!): User
+  users: [User!]!
+}
+
+type User {
+  name: String!
+  role: UserRole!
+  userId: ID!
+}
+
+enum UserRole {
+  MANAGER
+  STAFF
 }

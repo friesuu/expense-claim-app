@@ -4,9 +4,9 @@ import { Transform } from 'class-transformer';
 
 @InputType()
 export class CreateClaimInput {
-  @Field(() => ID)
-  @IsUUID()
-  ownerId!: string;
+  // @Field(() => ID)
+  // @IsUUID()
+  // ownerId!: string;
 
   @Field(() => String, { nullable: true })
   @Transform(({ value }) => {
@@ -15,6 +15,6 @@ export class CreateClaimInput {
     return trimmed === '' ? null : trimmed;
   })
   @IsOptional()
-  @MaxLength(200)
+  @MaxLength(200, { message: 'Title must be 200 characters or fewer. ' })
   title?: string | null;
 }

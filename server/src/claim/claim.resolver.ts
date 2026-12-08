@@ -1,24 +1,50 @@
-import { Resolver, Query, Mutation, Args, ID } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, ID, ResolveField, Parent } from '@nestjs/graphql';
 import { ClaimService } from './claim.service.js';
 import { Claim } from './entities/claim.entity.js';
 import { CreateClaimInput } from './dto/create-claim.input.js';
-import { ParseUUIDPipe } from '@nestjs/common';
+import { ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { CurrentUserGuard } from '../user/current-user.guard.js';
+import { User } from '../user/entities/user.entity.js';
+import { CurrentUser } from '../user/current-use.decorator.js';
+import { ClaimStatus } from './claim-status.enum.js';
+import { ExpenseService } from './expense/expense.service.js';
+import { Expense } from './expense/expense.entity.js';
 
 @Resolver(() => Claim)
+@UseGuards(CurrentUserGuard)
 export class ClaimResolver {
-  constructor(private readonly claimService: ClaimService) {}
+  constructor(
+    private readonly claimService: ClaimService, 
+    private readonly expenseService:ExpenseService
+  ) {}
 
   @Mutation(() => Claim)
   createClaim(
     @Args('createClaimInput') createClaimInput: CreateClaimInput,
+    @CurrentUser() currentUser: User,
   ): Promise<Claim> {
-    return this.claimService.create(createClaimInput);
+    return this.claimService.create(createClaimInput, currentUser);
   }
 
-  @Query(() => Claim, { name: 'claim', nullable: true })
-  findOne(
-    @Args('claimId', { type: () => ID }, ParseUUIDPipe) claimId: string,
-  ): Promise<Claim | null> {
-    return this.claimService.findOne(claimId);
+  @Query(() => [Claim])
+  claims(
+    @CurrentUser() currentUser: User,
+    @Args('status', { type: () => ClaimStatus, nullable: true })
+    status?: ClaimStatus,
+  ): Promise<Claim[]> {
+    return this.claimService.findAllFor(currentUser, status);
+  }
+
+  @Query(() => Claim)
+  claim(
+    @Args('claimId', { type: () => ID }) claimId: string,
+    @CurrentUser() currentUser: User,
+  ): Promise<Claim> {
+    return this.claimService.findOneFor(claimId, currentUser);
+  }
+
+  @ResolveField(() => [Expense])
+  expenses(@Parent() claim: Claim): Promise<Expense[]> {
+    return this.expenseService.findByClaim(claim.claimId);
   }
 }

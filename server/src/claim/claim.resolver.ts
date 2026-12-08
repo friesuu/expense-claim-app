@@ -1,24 +1,24 @@
+import { UseGuards } from '@nestjs/common';
 import {
-  Resolver,
-  Query,
-  Mutation,
   Args,
   ID,
-  ResolveField,
+  Mutation,
   Parent,
+  Query,
+  ResolveField,
+  Resolver,
 } from '@nestjs/graphql';
-import { ClaimService } from './claim.service.js';
-import { Claim } from './entities/claim.entity.js';
-import { CreateClaimInput } from './dto/create-claim.input.js';
-import { ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { CurrentUser } from '../user/current-use.decorator.js';
 import { CurrentUserGuard } from '../user/current-user.guard.js';
 import { User } from '../user/entities/user.entity.js';
-import { CurrentUser } from '../user/current-use.decorator.js';
 import { ClaimStatus } from './claim-status.enum.js';
-import { ExpenseService } from './expense/expense.service.js';
-import { Expense } from './expense/expense.entity.js';
-import { UpdateClaimInput } from './dto/update-claim.input.js';
+import { ClaimService } from './claim.service.js';
+import { CreateClaimInput } from './dto/create-claim.input.js';
 import { RejectClaimInput } from './dto/reject-claim.input.js';
+import { UpdateClaimInput } from './dto/update-claim.input.js';
+import { Claim } from './entities/claim.entity.js';
+import { Expense } from './expense/expense.entity.js';
+import { ExpenseService } from './expense/expense.service.js';
 
 @Resolver(() => Claim)
 @UseGuards(CurrentUserGuard)

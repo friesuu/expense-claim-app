@@ -1,14 +1,12 @@
 import {
   CanActivate,
   ExecutionContext,
-  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
-import { UserService } from './user.service.js';
-import { User } from './entities/user.entity.js';
 import { isUUID } from 'class-validator';
+import { UserService } from './user.service.js';
 
 @Injectable()
 export class CurrentUserGuard implements CanActivate {

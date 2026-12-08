@@ -1,4 +1,4 @@
-import { UseGuards } from '@nestjs/common';
+import { NotFoundException, UseGuards } from '@nestjs/common';
 import {
   Args,
   ID,
@@ -19,6 +19,7 @@ import { UpdateClaimInput } from './dto/update-claim.input.js';
 import { Claim } from './entities/claim.entity.js';
 import { Expense } from './expense/expense.entity.js';
 import { ExpenseService } from './expense/expense.service.js';
+import { UserService } from '../user/user.service.js';
 
 @Resolver(() => Claim)
 @UseGuards(CurrentUserGuard)
@@ -26,6 +27,7 @@ export class ClaimResolver {
   constructor(
     private readonly claimService: ClaimService,
     private readonly expenseService: ExpenseService,
+    private readonly userService: UserService
   ) {}
 
   @Mutation(() => Claim)
@@ -97,5 +99,21 @@ export class ClaimResolver {
   })
   total(@Parent() claim: Claim): Promise<string> {
     return this.expenseService.totalFor(claim.claimId);
+  }
+
+  // The person who made the claim, so screens can show their name.
+  @ResolveField(() => User)
+  async owner(@Parent() claim: Claim): Promise<User> {
+    const owner = await this.userService.findOne(claim.ownerId);
+    if (!owner) {
+      throw new NotFoundException('Owner not found.'); // can't happen: the database's foreign key guarantees an owner
+    }
+    return owner;
+  }
+
+  // The manager who approved or rejected the claim; null until someone decides.
+  @ResolveField(() => User, { nullable: true })
+  decidedBy(@Parent() claim: Claim): Promise<User | null> | null {
+    return claim.decidedById ? this.userService.findOne(claim.decidedById) : null;
   }
 }

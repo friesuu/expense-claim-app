@@ -19,8 +19,10 @@ type Claim {
   claimId: ID!
   createdAt: DateTime!
   decidedAt: DateTime
+  decidedBy: User
   decidedById: ID
   expenses: [Expense!]!
+  owner: User!
   ownerId: ID!
   rejectionReason: String
   status: ClaimStatus!
@@ -54,6 +56,7 @@ type Expense {
   description: String!
   expenseDate: String!
   expenseId: ID!
+  expenseType: ExpenseType!
   expenseTypeId: ID!
 }
 

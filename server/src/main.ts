@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { ValidationPipe } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   process.loadEnvFile();
@@ -11,6 +11,11 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       transform: true,
+
+      exceptionFactory: (errors) =>
+        new BadRequestException(
+          errors.flatMap((e) => Object.values(e.constraints ?? {})).join(' '),
+        ),
     }),
   );
 

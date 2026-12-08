@@ -8,6 +8,7 @@ import { ApolloDriverConfig } from '@nestjs/apollo';
 import { graphqlConfig } from './config/graphql.config.js';
 import { ExpenseTypeModule } from './expense-type/expense-type.module.js';
 import { ClaimModule } from './claim/claim.module.js';
+import { UserModule } from './user/user.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ClaimModule } from './claim/claim.module.js';
     GraphQLModule.forRoot<ApolloDriverConfig>(graphqlConfig()),
     ExpenseTypeModule,
     ClaimModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [AppService],

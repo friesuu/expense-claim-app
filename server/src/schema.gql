@@ -21,6 +21,7 @@ type Claim {
   decidedAt: DateTime
   decidedById: ID
   expenses: [Expense!]!
+  owner: User!
   ownerId: ID!
   rejectionReason: String
   status: ClaimStatus!

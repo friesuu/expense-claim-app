@@ -19,6 +19,12 @@ async function bootstrap() {
     }),
   );
 
+  app.enableCors({
+    // Any port, but only on this computer
+    origin: /^http:\/\/(localhost|127\.0\.0\.1):\d+$/,
+    allowedHeaders: ['Content-Type', 'x-user-id'],
+  });
+
   await app.listen(process.env.PORT ?? 3000, '127.0.0.1'); // 127 part changes who can connect, for this case, only my device can connect
 }
 await bootstrap();

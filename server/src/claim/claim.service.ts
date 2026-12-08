@@ -11,12 +11,17 @@ import { FindOptionsWhere, Not, Repository } from 'typeorm';
 import { ClaimStatus } from './claim-status.enum.js';
 import { User } from '../user/entities/user.entity.js';
 import { UserRole } from '../user/user-role.enum.js';
+import { UpdateClaimInput } from './dto/update-claim.input.js';
+import { Expense } from './expense/expense.entity.js';
+import { RejectClaimInput } from './dto/reject-claim.input.js';
 
 @Injectable()
 export class ClaimService {
   constructor(
     @InjectRepository(Claim)
     private readonly claimRepository: Repository<Claim>,
+    @InjectRepository(Expense)
+    private readonly expenseRepository: Repository<Expense>,
   ) {}
 
   async create(
@@ -100,4 +105,67 @@ export class ClaimService {
       );
     }
   }
+
+  async updateTitle(input: UpdateClaimInput, currentUser: User): Promise<Claim> {
+    const claim = await this.findOneFor(input.claimId, currentUser);
+    this.assertCanEdit(claim, currentUser);
+
+    if (input.title !== undefined) claim.title = input.title; // Prevents title from being wiped when other fields are changed in the future
+    return this.claimRepository.save(claim);
+  }
+  
+  // Rule covered: resending, accepting and rejecting rules
+  
+  // Rule 4: send a draft (or resend a rejected claim) to the managers.
+  // Rule 14: sending clears any old decision and reason.
+  async send(claimId: string, currentUser: User): Promise<Claim> {
+    const claim = await this.findOneFor(claimId, currentUser);
+    this.assertCanEdit(claim, currentUser);   // owner only; not already sent or approved
+
+    if (!claim.title) {
+      throw new BadRequestException('Add a title before sending.');
+    }
+    const hasExpense = await this.expenseRepository.existsBy({ claimId });
+    if (!hasExpense) {
+      throw new BadRequestException('Add at least one expense before sending.');
+    }
+
+    claim.status = ClaimStatus.SUBMITTED;
+    claim.decidedById = null;
+    claim.decidedAt = null;
+    claim.rejectionReason = null;
+    return this.claimRepository.save(claim);
+  }
+
+  async approve(claimId: string, currentUser: User): Promise<Claim> {
+    const claim = await this.findOneFor(claimId, currentUser);
+    this.assertCanDecide(claim, currentUser);
+
+    claim.status = ClaimStatus.APPROVED;
+    claim.decidedById = currentUser.userId;
+    claim.decidedAt = new Date();
+    claim.rejectionReason = null;
+    return this.claimRepository.save(claim);
+  }
+
+  // Rule 13: the reason is saved so the owner can see it.
+  async reject(input: RejectClaimInput, currentUser: User): Promise<Claim> {
+    const claim = await this.findOneFor(input.claimId, currentUser);
+    this.assertCanDecide(claim, currentUser);
+
+    claim.status = ClaimStatus.REJECTED;
+    claim.decidedById = currentUser.userId;
+    claim.decidedAt = new Date();
+    claim.rejectionReason = input.reason;
+    return this.claimRepository.save(claim);
+  }
+
+  // Rules 10, 11, 12: only a manager, only a sent claim, never their own.
+  // Throws if the decision isn't allowed; does nothing if it is.
+  private assertCanDecide(claim: Claim, user: User): void {
+    if (user.role !== UserRole.MANAGER) throw new ForbiddenException('Only managers can approve or reject claims.');
+    if (claim.status !== ClaimStatus.SUBMITTED) throw new BadRequestException('Only sent claims can be approved or rejected.');
+    if (claim.ownerId === user.userId) throw new ForbiddenException("You can't approve or reject your own claim.");
+  }
+
 }

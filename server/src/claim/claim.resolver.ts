@@ -9,6 +9,8 @@ import { CurrentUser } from '../user/current-use.decorator.js';
 import { ClaimStatus } from './claim-status.enum.js';
 import { ExpenseService } from './expense/expense.service.js';
 import { Expense } from './expense/expense.entity.js';
+import { UpdateClaimInput } from './dto/update-claim.input.js';
+import { RejectClaimInput } from './dto/reject-claim.input.js';
 
 @Resolver(() => Claim)
 @UseGuards(CurrentUserGuard)
@@ -46,5 +48,38 @@ export class ClaimResolver {
   @ResolveField(() => [Expense])
   expenses(@Parent() claim: Claim): Promise<Expense[]> {
     return this.expenseService.findByClaim(claim.claimId);
+  }
+
+  @Mutation(() => Claim)
+  updateClaim(
+    @Args('input') input: UpdateClaimInput,
+    @CurrentUser() currentUser: User,
+  ): Promise<Claim> {
+    return this.claimService.updateTitle(input, currentUser);
+  }
+
+  // Resend, Approve and Rejecting claim
+  @Mutation(() => Claim)
+  sendClaim(
+    @Args('claimId', { type: () => ID }) claimId: string,
+    @CurrentUser() currentUser: User,
+  ): Promise<Claim> {
+    return this.claimService.send(claimId, currentUser);
+  }
+
+  @Mutation(() => Claim)
+  approveClaim(
+    @Args('claimId', { type: () => ID }) claimId: string,
+    @CurrentUser() currentUser: User,
+  ): Promise<Claim> {
+    return this.claimService.approve(claimId, currentUser);
+  }
+
+  @Mutation(() => Claim)
+  rejectClaim(
+    @Args('input') input: RejectClaimInput,
+    @CurrentUser() currentUser: User,
+  ): Promise<Claim> {
+    return this.claimService.reject(input, currentUser);
   }
 }

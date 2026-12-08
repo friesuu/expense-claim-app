@@ -110,4 +110,10 @@ export class ClaimResolver {
     }
     return owner;
   }
+
+  // The manager who approved or rejected the claim; null until someone decides.
+  @ResolveField(() => User, { nullable: true })
+  decidedBy(@Parent() claim: Claim): Promise<User | null> | null {
+    return claim.decidedById ? this.userService.findOne(claim.decidedById) : null;
+  }
 }

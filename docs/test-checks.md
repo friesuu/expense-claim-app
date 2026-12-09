@@ -1,0 +1,12 @@
+| # | What to do | Expected result | Actual result | Pass/Fail |
+|---|---|---|---|---|
+| 1 | As Aisyah, click **New claim**, leave the title blank, and click **Save draft**. This is Claim A. | The edit form opens with a **Draft** badge. | Happened as intended | Pass |
+| 2 | On Claim A, leave all expense fields blank and click **Add expense**. | Four field errors appear, one for each required field. | Happened as intended | Pass |
+| 3 | On Claim A, open the date picker and check tomorrow. Then open the **Type** dropdown. | Tomorrow is disabled, and **Parking** is absent. | Happened as intended | Pass |
+| 4 | On Claim A, choose **Taxi**, pick today, and enter a description. Try adding an expense with `10.555`, then with `0`. | `10.555` shows the decimal-place error. `0` shows the greater-than-zero error. | Happened as intended | Pass |
+| 5 | Add **Taxi** for RM 10.10 and **Food** for RM 20.20 to Claim A. Use **Meals** if you renamed the category.  | Both expenses appear, the form clears after each save, and the browser shows **RM 30.30**. | Happened as intended | Pass |
+| 6 | As Aisyah, create a separate blank draft, Claim B. Try submitting it. Save a title and try again. Then add a valid expense and submit. | The first attempt asks for a title. The second asks for an expense. The final attempt shows **Waiting for manager**. | Happened as intended but the message for having no expense seems wrong | Partially pass |
+| 7 | Copy Claim A’s `/edit` URL. Switch to Ethan and open that URL. | The page says **Claim not found.** | Happened as intended | Pass |
+| 8 | As a manager, open Claim B and try rejecting it with a blank reason. Then enter `Please clarify the trip purpose` and reject. Switch back to Aisyah and reopen it. | The blank reason shows a field error. Aisyah sees the saved rejection reason. | Happened as intended | Pass |
+| 9 | As Aisyah, edit Claim B and resubmit. Switch to the manager and approve it. Then open its edit URL as Aisyah. | The old rejection reason clears on resubmission. The approved claim is read-only. | Happened as intended | Pass |
+| 10 | As a manager, create and submit your own test claim, Claim C. In GraphiQL, call `approveClaim` for Claim C with that same manager’s `x-user-id`. | The API says **“You can't approve or reject your own claim.”** The claim stays `SUBMITTED`. | Happened as intended | Pass |

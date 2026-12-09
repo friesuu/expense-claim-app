@@ -27,15 +27,15 @@ export class ClaimResolver {
   constructor(
     private readonly claimService: ClaimService,
     private readonly expenseService: ExpenseService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
   ) {}
 
   @Mutation(() => Claim)
   createClaim(
-    @Args('createClaimInput') createClaimInput: CreateClaimInput,
+    @Args('input') input: CreateClaimInput,
     @CurrentUser() currentUser: User,
   ): Promise<Claim> {
-    return this.claimService.create(createClaimInput, currentUser);
+    return this.claimService.create(input, currentUser);
   }
 
   @Query(() => [Claim])
@@ -114,6 +114,8 @@ export class ClaimResolver {
   // The manager who approved or rejected the claim; null until someone decides.
   @ResolveField(() => User, { nullable: true })
   decidedBy(@Parent() claim: Claim): Promise<User | null> | null {
-    return claim.decidedById ? this.userService.findOne(claim.decidedById) : null;
+    return claim.decidedById
+      ? this.userService.findOne(claim.decidedById)
+      : null;
   }
 }

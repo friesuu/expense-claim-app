@@ -69,7 +69,7 @@ type ExpenseType {
 type Mutation {
   addExpense(input: AddExpenseInput!): Expense!
   approveClaim(claimId: ID!): Claim!
-  createClaim(createClaimInput: CreateClaimInput!): Claim!
+  createClaim(input: CreateClaimInput!): Claim!
   rejectClaim(input: RejectClaimInput!): Claim!
   removeExpense(expenseId: ID!): Boolean!
   sendClaim(claimId: ID!): Claim!

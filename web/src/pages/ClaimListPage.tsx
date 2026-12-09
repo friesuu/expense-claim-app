@@ -140,7 +140,12 @@ export function ClaimListPage() {
               ))}
             </Select>
         </FormControl>
-        <Button component={RouterLink} to="/claims/new" variant="contained">
+        <Button
+          component={RouterLink}
+          to="/claims/new"
+          state={{ claimsSearch: searchParams.toString() }}
+          variant="contained"
+        >
           New claim
         </Button>
       </Stack>
@@ -155,7 +160,7 @@ export function ClaimListPage() {
             columns={columns}
             getRowId={(row) => row.claimId}
             loading={loading}
-            onRowClick={(params) => navigate(`/claims/${params.row.claimId}`)}
+            onRowClick={(params) => navigate(`/claims/${params.row.claimId}`, { state: { claimsSearch: searchParams.toString() }, }) }
             disableRowSelectionOnClick
             initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
             pageSizeOptions={[10, 25, 50]}

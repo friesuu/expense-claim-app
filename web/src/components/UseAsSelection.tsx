@@ -1,32 +1,27 @@
-import { useState } from 'react';
 import { useApolloClient, useQuery } from '@apollo/client/react';
 import { FormControl, InputLabel, MenuItem, Select, type SelectChangeEvent } from '@mui/material';
-import { graphql } from '../gql';
-import { getCurrentUserId, setCurrentUserId } from '../current-user';
+import { useState } from 'react';
+import { UsersQuery } from '../claim-workflow/operations';
+import { setCurrentUserId, useCurrentUserId } from '../current-user';
 
-// The list of sample users. This query needs no "Use as" header.
-const UsersQuery = graphql(`
-  query Users {
-    users {
-      userId
-      name
-      role
-    }
-  }
-`);
-
-// Lets you switch which sample user the app acts as. Practice only, not secure.
+// Can choose switch which sample user the app acts as. Practice only, not secure.
 export function UseAsSelection() {
   const client = useApolloClient();
   const { data, loading } = useQuery(UsersQuery);
-  const [userId, setUserId] = useState(getCurrentUserId() ?? '');
+  const userId = useCurrentUserId();
+  const [switching, setSwitching] = useState(false);
 
   async function handleChange(event: SelectChangeEvent) {
-    const newUserId = event.target.value;
-    setCurrentUserId(newUserId);
-    setUserId(newUserId);
-    // Forget what the previous user saw, and reload everything as the new user
-    await client.resetStore();
+    setSwitching(true);
+    setCurrentUserId(event.target.value);
+
+    try {
+      await client.resetStore();
+    } catch {
+      // The current screen displays its query error for the selected user.
+    } finally {
+      setSwitching(false);
+    }
   }
 
   return (
@@ -35,7 +30,8 @@ export function UseAsSelection() {
       <Select
         labelId="use-as-label"
         label="Use as"
-        value={loading ? '' : userId}
+        value={data?.users.some((user) => user.userId === userId) ? userId ?? '' : ''}
+        disabled={loading || switching}
         onChange={handleChange}
         sx={{ bgcolor: 'background.paper' }}
       >

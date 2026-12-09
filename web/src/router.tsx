@@ -14,6 +14,8 @@ export const router = createBrowserRouter([
       { path: '/claims/new', element: <ClaimFormPage /> },
       { path: '/claims/:claimId', element: <ClaimDetailsPage /> },
       { path: '/claims/:claimId/edit', element: <ClaimFormPage /> },
+      { path: '/claims/new', element: <ClaimFormPage /> },
+      { path: '/claims/:claimId/edit', element: <ClaimFormPage /> },
     ],
   },
 ]);

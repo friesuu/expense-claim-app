@@ -1,4 +1,4 @@
-import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router';
+import { Link as RouterLink, useLocation, useParams } from 'react-router';
 import { useQuery } from '@apollo/client/react';
 import {
   Alert,
@@ -14,62 +14,34 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { graphql } from '../gql';
 import { StatusChip } from '../components/StatusChip';
 import { formatDateTime, formatDay, formatMoney } from '../format';
-
-// Everything the details page shows about one claim.
-const claimDetailsQuery = graphql(`
-  query ClaimDetails($claimId: ID!) {
-    claim(claimId: $claimId) {
-      claimId
-      title
-      status
-      total
-      createdAt
-      rejectionReason
-      decidedAt
-      owner {
-        userId
-        name
-      }
-      decidedBy {
-        userId
-        name
-      }
-      expenses {
-        expenseId
-        description
-        expenseDate
-        amount
-        expenseType {
-          expenseTypeId
-          typeName
-        }
-      }
-    }
-  }
-`);
+import { ClaimDecisions } from '../claim-workflow/ClaimDecisions';
+import { ClaimDetailsQuery, UsersQuery } from '../claim-workflow/operations';
+import { canDecideClaim, canEditClaim } from '../claim-workflow/permissions';
+import { useCurrentUserId } from '../current-user';
 
 export function ClaimDetailsPage() {
-  // The route is /claims/:claimId, so claimId is always present here
   const { claimId = '' } = useParams();
-  const { data, loading, error } = useQuery(claimDetailsQuery, {
+  const { data, loading, error } = useQuery(ClaimDetailsQuery, {
     variables: { claimId },
-    fetchPolicy: 'cache-and-network',
   });
 
-  const navigate = useNavigate();
+  const userId = useCurrentUserId();
+  const users = useQuery(UsersQuery);
+  const role = users.data?.users.find((user) => user.userId === userId)?.role;
   const location = useLocation();
+  const listSearch = typeof location.state?.claimsSearch === 'string'
+    ? location.state.claimsSearch
+    : '';
 
-  const cameFromApp = location.key !== 'default';
-  const backLink = cameFromApp ? (
-    <Button onClick={() => navigate(-1)} sx={{ alignSelf: 'flex-start' }}>
-      ← Back to claims
-    </Button>
-  ) : (
-    <Button component={RouterLink} to="/claims" sx={{ alignSelf: 'flex-start' }}>
-      ← Back to claims
+  const backLink = (
+    <Button
+      component={RouterLink}
+      to={{ pathname: '/claims', search: listSearch }}
+      sx={{ alignSelf: 'flex-start' }}
+    >
+      Back to claims
     </Button>
   );
 
@@ -101,6 +73,22 @@ export function ClaimDetailsPage() {
         </Typography>
         <StatusChip status={claim.status} />
       </Stack>
+
+      {canEditClaim(claim, userId) && (
+        <Button
+          component={RouterLink}
+          to={'/claims/' + claim.claimId + '/edit'}
+          state={location.state}
+          variant="outlined"
+          sx={{ alignSelf: 'flex-start' }}
+        >
+          Edit claim
+        </Button>
+      )}
+
+      {canDecideClaim(claim, userId, role) && (
+        <ClaimDecisions key={claim.claimId + ':' + userId} claimId={claim.claimId} />
+      )}
 
       {/* Rule 13: the owner can see why it was rejected */}
       {claim.status === 'REJECTED' && claim.rejectionReason && (

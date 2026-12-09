@@ -15,22 +15,28 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  */
 type Documents = {
     "\n  query Users {\n    users {\n      userId\n      name\n      role\n    }\n  }\n": typeof types.UsersDocument,
-    "\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n": typeof types.AddExpenseDocument,
-    "\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n": typeof types.RemoveExpenseDocument,
-    "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n": typeof types.ClaimDetailsDocument,
+    "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      ownerId\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n": typeof types.ClaimDetailsDocument,
+    "\n  query ExpenseTypes {\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n": typeof types.ExpenseTypesDocument,
     "\n  mutation CreateClaim($input: CreateClaimInput!) {\n    createClaim(input: $input) {\n      claimId\n    }\n  }\n": typeof types.CreateClaimDocument,
     "\n  mutation UpdateClaim($input: UpdateClaimInput!) {\n    updateClaim(input: $input) {\n      claimId\n      title\n    }\n  }\n": typeof types.UpdateClaimDocument,
-    "\n  query ClaimForm($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      owner {\n        userId\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n": typeof types.ClaimFormDocument,
+    "\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n": typeof types.AddExpenseDocument,
+    "\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n": typeof types.RemoveExpenseDocument,
+    "\n  mutation SendClaim($claimId: ID!) {\n    sendClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": typeof types.SendClaimDocument,
+    "\n  mutation ApproveClaim($claimId: ID!) {\n    approveClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": typeof types.ApproveClaimDocument,
+    "\n  mutation RejectClaim($input: RejectClaimInput!) {\n    rejectClaim(input: $input) {\n      claimId\n      status\n    }\n  }\n": typeof types.RejectClaimDocument,
     "\n  query ClaimList($status: ClaimStatus) {\n    claims(status: $status) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      owner {\n        userId\n        name\n      }\n    }\n  }\n": typeof types.ClaimListDocument,
 };
 const documents: Documents = {
     "\n  query Users {\n    users {\n      userId\n      name\n      role\n    }\n  }\n": types.UsersDocument,
-    "\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n": types.AddExpenseDocument,
-    "\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n": types.RemoveExpenseDocument,
-    "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n": types.ClaimDetailsDocument,
+    "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      ownerId\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n": types.ClaimDetailsDocument,
+    "\n  query ExpenseTypes {\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n": types.ExpenseTypesDocument,
     "\n  mutation CreateClaim($input: CreateClaimInput!) {\n    createClaim(input: $input) {\n      claimId\n    }\n  }\n": types.CreateClaimDocument,
     "\n  mutation UpdateClaim($input: UpdateClaimInput!) {\n    updateClaim(input: $input) {\n      claimId\n      title\n    }\n  }\n": types.UpdateClaimDocument,
-    "\n  query ClaimForm($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      owner {\n        userId\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n": types.ClaimFormDocument,
+    "\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n": types.AddExpenseDocument,
+    "\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n": types.RemoveExpenseDocument,
+    "\n  mutation SendClaim($claimId: ID!) {\n    sendClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": types.SendClaimDocument,
+    "\n  mutation ApproveClaim($claimId: ID!) {\n    approveClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": types.ApproveClaimDocument,
+    "\n  mutation RejectClaim($input: RejectClaimInput!) {\n    rejectClaim(input: $input) {\n      claimId\n      status\n    }\n  }\n": types.RejectClaimDocument,
     "\n  query ClaimList($status: ClaimStatus) {\n    claims(status: $status) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      owner {\n        userId\n        name\n      }\n    }\n  }\n": types.ClaimListDocument,
 };
 
@@ -55,15 +61,11 @@ export function graphql(source: "\n  query Users {\n    users {\n      userId\n 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n"): (typeof documents)["\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n"];
+export function graphql(source: "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      ownerId\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      ownerId\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n"): (typeof documents)["\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      rejectionReason\n      decidedAt\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query ExpenseTypes {\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n"): (typeof documents)["\n  query ExpenseTypes {\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -75,7 +77,23 @@ export function graphql(source: "\n  mutation UpdateClaim($input: UpdateClaimInp
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query ClaimForm($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      owner {\n        userId\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n"): (typeof documents)["\n  query ClaimForm($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      owner {\n        userId\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n"];
+export function graphql(source: "\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n"): (typeof documents)["\n  mutation AddExpense($input: AddExpenseInput!) {\n    addExpense(input: $input) {\n      expenseId\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n"): (typeof documents)["\n  mutation RemoveExpense($expenseId: ID!) {\n    removeExpense(expenseId: $expenseId)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SendClaim($claimId: ID!) {\n    sendClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n"): (typeof documents)["\n  mutation SendClaim($claimId: ID!) {\n    sendClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ApproveClaim($claimId: ID!) {\n    approveClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n"): (typeof documents)["\n  mutation ApproveClaim($claimId: ID!) {\n    approveClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RejectClaim($input: RejectClaimInput!) {\n    rejectClaim(input: $input) {\n      claimId\n      status\n    }\n  }\n"): (typeof documents)["\n  mutation RejectClaim($input: RejectClaimInput!) {\n    rejectClaim(input: $input) {\n      claimId\n      status\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

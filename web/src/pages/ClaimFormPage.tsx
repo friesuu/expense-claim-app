@@ -1,137 +1,135 @@
-import { Link as RouterLink, useNavigate, useParams } from 'react-router';
-import { useMutation, useQuery } from '@apollo/client/react';
+import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router';
+import { skipToken, useMutation, useQuery } from '@apollo/client/react';
 import { Alert, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
-import { graphql } from '../gql';
-import { getCurrentUserId } from '../current-user';
-import { TitleForm } from '../components/claim-form/TitleForm';
-import { ExpenseList } from '../components/claim-form/ExpenseList';
 import { AddExpenseForm } from '../components/claim-form/AddExpenseForm';
+import { ExpenseList } from '../components/claim-form/ExpenseList';
+import { TitleForm } from '../components/claim-form/TitleForm';
 import { StatusChip } from '../components/StatusChip';
+import {
+  ClaimDetailsQuery,
+  CreateClaimMutation,
+  ExpenseTypesQuery,
+  SendClaimMutation,
+  UpdateClaimMutation,
+  invalidateClaimLists,
+  refreshClaimsAfterMutation,
+} from '../claim-workflow/operations';
+import { canEditClaim } from '../claim-workflow/permissions';
+import { getCurrentUserId, useCurrentUserId } from '../current-user';
 
-const createClaimMutation = graphql(`
-  mutation CreateClaim($input: CreateClaimInput!) {
-    createClaim(input: $input) {
-      claimId
-    }
-  }
-`);
-
-const updateClaimMutation = graphql(`
-  mutation UpdateClaim($input: UpdateClaimInput!) {
-    updateClaim(input: $input) {
-      claimId
-      title
-    }
-  }
-`);
-
-const claimFormQuery = graphql(`
-  query ClaimForm($claimId: ID!) {
-    claim(claimId: $claimId) {
-      claimId
-      title
-      status
-      total
-      owner {
-        userId
-      }
-      expenses {
-        expenseId
-        description
-        expenseDate
-        amount
-        expenseType {
-          expenseTypeId
-          typeName
-        }
-      }
-    }
-    expenseTypes {
-      expenseTypeId
-      typeName
-      isActive
-    }
-  }
-`);
-
-// /claims/new → a new claim; /claims/:claimId/edit → edit that claim
 export function ClaimFormPage() {
   const { claimId } = useParams();
-  return claimId ? <EditClaim claimId={claimId} /> : <NewClaim />;
+  const userId = useCurrentUserId();
+
+  if (!userId) {
+    return <Alert severity="info">Choose a user in the “Use as” box.</Alert>;
+  }
+
+  return claimId
+    ? <EditClaim key={claimId + ':' + userId} claimId={claimId} userId={userId} />
+    : <NewClaim key={userId} userId={userId} />;
 }
 
-function NewClaim() {
+function NewClaim({ userId }: { userId: string }) {
   const navigate = useNavigate();
-  const [createClaim, { loading, error }] = useMutation(createClaimMutation);
+  const { state } = useLocation();
+  const [createClaim, { loading, error }] = useMutation(CreateClaimMutation, {
+    update: invalidateClaimLists,
+  });
 
   async function handleSave(title: string | null) {
     try {
-      const result = await createClaim({ variables: { input: { title } } });
-      const newId = result.data?.createClaim.claimId;
-      // Go straight to editing it, so expenses can be added.
-      // replace: Back won't return to this empty "new" form.
-      if (newId) navigate(`/claims/${newId}/edit`, { replace: true });
+      const { data } = await createClaim({ variables: { input: { title } } });
+      if (data && getCurrentUserId() === userId) {
+        navigate('/claims/' + data.createClaim.claimId + '/edit', {
+          replace: true,
+          state,
+        });
+      }
     } catch {
-      // shown below from `error`
+      // Apollo exposes the error below.
     }
   }
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h5" component="h1">
-        New claim
-      </Typography>
+      <Typography variant="h5" component="h1">New claim</Typography>
       {error && <Alert severity="error">{error.message}</Alert>}
-      <TitleForm defaultTitle="" submitLabel="Save draft" saving={loading} onSave={handleSave} />
-      <Typography sx={{ color: 'text.secondary' }}>
+      <TitleForm
+        defaultTitle=""
+        submitLabel="Save draft"
+        saving={loading}
+        onSave={handleSave}
+      />
+      <Typography color="text.secondary">
         Save the draft first, then add your expenses.
       </Typography>
     </Stack>
   );
 }
 
-function EditClaim({ claimId }: { claimId: string }) {
-  const { data, loading, error, refetch } = useQuery(claimFormQuery, {
+function EditClaim({ claimId, userId }: { claimId: string; userId: string }) {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const { data, loading, error, refetch } = useQuery(ClaimDetailsQuery, {
     variables: { claimId },
+    fetchPolicy: 'cache-and-network',
   });
-  const [updateClaim, updateState] = useMutation(updateClaimMutation);
+  const [updateClaim, updateState] = useMutation(UpdateClaimMutation, {
+    update: invalidateClaimLists,
+  });
+  const [sendClaim, sendState] = useMutation(SendClaimMutation, refreshClaimsAfterMutation);
+
+  const canEdit = data ? canEditClaim(data.claim, userId) : false;
+  const expenseTypes = useQuery(ExpenseTypesQuery, canEdit ? {} : skipToken);
 
   if (loading && !data) return <CircularProgress aria-label="Loading claim" />;
   if (error || !data) {
     return <Alert severity="info">{error?.message ?? 'Claim not found.'}</Alert>;
   }
 
-  const claim = data.claim;
-  const activeTypes = data.expenseTypes.filter((type) => type.isActive);
+  const { claim } = data;
+  const activeTypes = expenseTypes.data?.expenseTypes.filter((type) => type.isActive) ?? [];
+  const detailsPath = '/claims/' + claimId;
 
-  // Rules 3, 9, 15, mirrored on the screen; the server still decides
-  const isOwner = claim.owner.userId === getCurrentUserId();
-  const isEditableStatus = claim.status === 'DRAFT' || claim.status === 'REJECTED';
-  const canEdit = isOwner && isEditableStatus;
+  function refreshClaim() {
+    void refetch().catch(() => {
+      // The claim query displays any refresh error above.
+    });
+  }
 
   async function handleSaveTitle(title: string | null) {
     try {
       await updateClaim({ variables: { input: { claimId, title } } });
     } catch {
-      // shown below from updateState.error
+      // Apollo exposes the error below.
+    }
+  }
+
+  async function handleSubmitClaim() {
+    try {
+      await sendClaim({ variables: { claimId } });
+      if (getCurrentUserId() === userId) {
+        navigate(detailsPath, { replace: true, state });
+      }
+    } catch {
+      // Apollo exposes the error below.
     }
   }
 
   return (
     <Stack spacing={3}>
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <Typography variant="h5" component="h1">
-          Edit claim
-        </Typography>
+        <Typography variant="h5" component="h1">Edit claim</Typography>
         <StatusChip status={claim.status} />
-        <Button component={RouterLink} to={`/claims/${claimId}`} sx={{ ml: 'auto' }}>
+        <Button component={RouterLink} to={detailsPath} state={state} sx={{ ml: 'auto' }}>
           View claim
         </Button>
       </Stack>
 
       {!canEdit && (
         <Alert severity="info">
-          {!isOwner
+          {claim.ownerId !== userId
             ? 'Only the person who made this claim can change or send it.'
             : claim.status === 'APPROVED'
               ? "This claim has been approved and can't be changed."
@@ -139,42 +137,65 @@ function EditClaim({ claimId }: { claimId: string }) {
         </Alert>
       )}
 
+      {claim.status === 'REJECTED' && claim.rejectionReason && (
+        <Alert severity="error">Rejected: {claim.rejectionReason}</Alert>
+      )}
+
       {updateState.error && <Alert severity="error">{updateState.error.message}</Alert>}
       <TitleForm
-        // key: start the form fresh if the saved title changes
         key={claim.title ?? ''}
         defaultTitle={claim.title ?? ''}
         submitLabel="Save title"
         saving={updateState.loading}
-        disabled={!canEdit}
+        disabled={!canEdit || sendState.loading}
         onSave={handleSaveTitle}
       />
 
       <Stack spacing={1}>
-        <Typography variant="h6" component="h2">
-          Expenses
-        </Typography>
+        <Typography variant="h6" component="h2">Expenses</Typography>
         <ExpenseList
           expenses={claim.expenses}
           total={claim.total}
           canEdit={canEdit}
-          onRemoved={() => refetch()}
+          onRemoved={refreshClaim}
         />
       </Stack>
 
       {canEdit && (
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Stack spacing={2}>
-            <Typography variant="subtitle1" component="h2">
-              Add an expense
+        <>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Stack spacing={2}>
+              <Typography variant="subtitle1" component="h2">Add an expense</Typography>
+              {expenseTypes.error ? (
+                <Alert severity="error">{expenseTypes.error.message}</Alert>
+              ) : expenseTypes.loading ? (
+                <Typography>Loading expense types…</Typography>
+              ) : activeTypes.length === 0 ? (
+                <Alert severity="info">No active expense types are available.</Alert>
+              ) : (
+                <AddExpenseForm
+                  claimId={claimId}
+                  expenseTypes={activeTypes}
+                  onAdded={refreshClaim}
+                />
+              )}
+            </Stack>
+          </Paper>
+
+          <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+            {sendState.error && <Alert severity="error">{sendState.error.message}</Alert>}
+            <Typography color="text.secondary">
+              Submit sends the saved title and expenses for review.
             </Typography>
-            <AddExpenseForm
-              claimId={claimId}
-              expenseTypes={activeTypes}
-              onAdded={() => refetch()}
-            />
+            <Button
+              variant="contained"
+              disabled={loading || updateState.loading || sendState.loading}
+              onClick={() => void handleSubmitClaim()}
+            >
+              {claim.status === 'REJECTED' ? 'Resubmit claim' : 'Submit claim'}
+            </Button>
           </Stack>
-        </Paper>
+        </>
       )}
     </Stack>
   );

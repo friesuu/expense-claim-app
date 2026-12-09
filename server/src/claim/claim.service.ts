@@ -25,12 +25,12 @@ export class ClaimService {
   ) {}
 
   async create(
-    createClaimInput: CreateClaimInput,
+    input: CreateClaimInput,
     currentUser: User,
   ): Promise<Claim> {
     const claim = this.claimRepository.create({
       ownerId: currentUser.userId,
-      title: createClaimInput.title ?? null,
+      title: input.title ?? null,
       status: ClaimStatus.DRAFT,
     });
 

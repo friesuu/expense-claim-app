@@ -1,7 +1,8 @@
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@apollo/client/react';
 import {
   Alert,
+  Button,
   Box,
   FormControl,
   InputLabel,
@@ -86,6 +87,7 @@ export function ClaimListPage() {
 
   const { data, loading, error } = useQuery(claimListQuery, {
     variables: { status },
+    fetchPolicy: 'cache-and-network',
   });
 
   function handleStatusChange(event: SelectChangeEvent) {
@@ -95,7 +97,7 @@ export function ClaimListPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" sx = {{alignItems: "center", justifyContent: "space-between"}}>
+      {/* <Stack direction="row" sx = {{alignItems: "center", justifyContent: "space-between"}}>
         <Typography variant="h5" component="h1">
           Claims
         </Typography>
@@ -111,11 +113,36 @@ export function ClaimListPage() {
             <MenuItem value="">All</MenuItem>
             {STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                <StatusChip status={s} />
+                <StatusChip status={s} /> 
               </MenuItem>
             ))}
           </Select>
         </FormControl>
+      </Stack> */}
+
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+        <Typography variant="h5" component="h1" sx={{ flexGrow: 1 }}>
+          Claims
+        </Typography>
+        <FormControl size="small" sx={{ minWidth: 220 }}>
+          <InputLabel id="status-filter-label">Status</InputLabel>
+            <Select
+              labelId="status-filter-label"
+              label="Status"
+              value={status ?? ''}
+              onChange={handleStatusChange}
+            >
+              <MenuItem value="">All</MenuItem>
+              {STATUSES.map((s) => (
+                <MenuItem key={s} value={s}>
+                  <StatusChip status={s} /> 
+                </MenuItem>
+              ))}
+            </Select>
+        </FormControl>
+        <Button component={RouterLink} to="/claims/new" variant="contained">
+          New claim
+        </Button>
       </Stack>
 
       {error ? (

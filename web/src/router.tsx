@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { Layout } from './components/Layout';
 import { ClaimListPage } from './pages/ClaimListPage';
 import { ClaimDetailsPage } from './pages/ClaimDetailsPage';
+import { ClaimFormPage } from './pages/ClaimFormPage';
 
 // Which page goes with which address. Every page sits inside the Layout.
 export const router = createBrowserRouter([
@@ -10,7 +11,9 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <Navigate to="/claims" replace /> },
       { path: '/claims', element: <ClaimListPage /> },
+      { path: '/claims/new', element: <ClaimFormPage /> },
       { path: '/claims/:claimId', element: <ClaimDetailsPage /> },
+      { path: '/claims/:claimId/edit', element: <ClaimFormPage /> },
     ],
   },
 ]);

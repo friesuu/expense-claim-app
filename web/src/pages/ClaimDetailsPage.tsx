@@ -56,6 +56,7 @@ export function ClaimDetailsPage() {
   const { claimId = '' } = useParams();
   const { data, loading, error } = useQuery(claimDetailsQuery, {
     variables: { claimId },
+    fetchPolicy: 'cache-and-network',
   });
 
   const navigate = useNavigate();

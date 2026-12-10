@@ -32,11 +32,9 @@ const expenseSchema = z.object({
     .string()
     .trim()
     .regex(AMOUNT_PATTERN, 'Enter an amount like 10.50, with no more than 2 decimal places.')
-    .pipe(
-        z.string().refine(isMoreThanZero, 'Enter an amount more than RM0.00.'),
-    ),
+    .pipe(z.string().refine(isMoreThanZero, 'Enter an amount more than RM0.00.')),
 });
-
+ 
 type ExpenseTypeOption = { expenseTypeId: string; typeName: string };
 
 type AddExpenseFormProps = {

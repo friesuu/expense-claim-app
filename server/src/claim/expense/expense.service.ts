@@ -75,7 +75,10 @@ export class ExpenseService {
       expenseDate: input.expenseDate,
       amount: input.amount,
     });
-    return this.expenseRepository.save(expense);
+
+    const saved = await this.expenseRepository.save(expense);
+    await this.claimService.markChange(claim.claimId);
+    return saved;
   }
 
   async remove(expenseId: string, currentUser: User): Promise<boolean> {
@@ -92,6 +95,7 @@ export class ExpenseService {
     this.claimService.assertCanEdit(claim, currentUser);
 
     await this.expenseRepository.delete({ expenseId });
+    await this.claimService.markChange(claim.claimId);
     return true;
   }
 

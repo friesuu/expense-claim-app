@@ -6,8 +6,7 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
-  Typography,
-  type SelectChangeEvent
+  Typography
 } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import BigNumber from 'bignumber.js';
@@ -88,10 +87,10 @@ export function ClaimListPage() {
     fetchPolicy: 'cache-and-network',
   });
 
-  function handleStatusChange(event: SelectChangeEvent) {
-    const value = event.target.value;
-    setSearchParams(value ? { status: value } : {});
-  }
+  // function handleStatusChange(event: SelectChangeEvent) {
+  //   const value = event.target.value;
+  //   setSearchParams(value ? { status: value } : {});
+  // }
 
   return (
     <Stack spacing={2}>

@@ -88,9 +88,11 @@ function EditClaim({ claimId, userId }: { claimId: string; userId: string }) {
     return <Alert severity="info">{error?.message ?? 'Claim not found.'}</Alert>;
   }
 
-  const { claim } = data;
-  const activeTypes = expenseTypes.data?.expenseTypes.filter((type) => type.isActive) ?? [];
-  const detailsPath = '/claims/' + claimId;
+    const { claim } = data;
+    // A rejected claim must be changed before it can be resubmitted (same rule as the server's send()).
+    const needsFix = claim.status === 'REJECTED' && !claim.hasChangedSinceRejection;
+    const activeTypes = expenseTypes.data?.expenseTypes.filter((type) => type.isActive) ?? [];
+    const detailsPath = '/claims/' + claimId;
 
   function refreshClaim() {
     void refetch().catch(() => {
@@ -185,11 +187,11 @@ function EditClaim({ claimId, userId }: { claimId: string; userId: string }) {
           <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
             {sendState.error && <Alert severity="error">{sendState.error.message}</Alert>}
             <Typography color="text.secondary">
-              Submit sends the saved title and expenses for review.
+              {needsFix ? 'Change or fix the claim before resubmitting' : 'Submit to send for review'}
             </Typography>
             <Button
               variant="contained"
-              disabled={loading || updateState.loading || sendState.loading}
+              disabled={needsFix || loading || updateState.loading || sendState.loading}
               onClick={() => void handleSubmitClaim()}
             >
               {claim.status === 'REJECTED' ? 'Resubmit claim' : 'Submit claim'}

@@ -2,7 +2,6 @@ import { useMutation } from '@apollo/client/react';
 import {
   Alert,
   Button,
-  Paper,
   Stack,
   Table,
   TableBody,
@@ -54,50 +53,48 @@ export function ExpenseList({ expenses, total, canEdit, onRemoved }: ExpenseList
   return (
     <Stack spacing={1}>
       {error && <Alert severity="error">{error.message}</Alert>}
-      <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Date</TableCell>
-              <TableCell>Type</TableCell>
-              <TableCell>Description</TableCell>
-              <TableCell align="right">Amount</TableCell>
-              {canEdit && <TableCell />}
+    <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell>Date</TableCell>
+            <TableCell>Type</TableCell>
+            <TableCell>Description</TableCell>
+            <TableCell align="right">Amount</TableCell>
+            {canEdit && <TableCell />}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {expenses.map((expense) => (
+            <TableRow key={expense.expenseId}>
+              <TableCell>{formatDay(expense.expenseDate)}</TableCell>
+              <TableCell>{expense.expenseType.typeName}</TableCell>
+              <TableCell>{expense.description}</TableCell>
+              <TableCell align="right">{formatMoney(expense.amount)}</TableCell>
+              {canEdit && (
+                <TableCell align="right">
+                  <Button
+                    size="small"
+                    color="error"
+                    disabled={loading}
+                    onClick={() => handleRemove(expense.expenseId)}
+                  >
+                    Remove
+                  </Button>
+                </TableCell>
+              )}
             </TableRow>
-          </TableHead>
-          <TableBody>
-            {expenses.map((expense) => (
-              <TableRow key={expense.expenseId}>
-                <TableCell>{formatDay(expense.expenseDate)}</TableCell>
-                <TableCell>{expense.expenseType.typeName}</TableCell>
-                <TableCell>{expense.description}</TableCell>
-                <TableCell align="right">{formatMoney(expense.amount)}</TableCell>
-                {canEdit && (
-                  <TableCell align="right">
-                    <Button
-                      size="small"
-                      color="error"
-                      disabled={loading}
-                      onClick={() => handleRemove(expense.expenseId)}
-                    >
-                      Remove
-                    </Button>
-                  </TableCell>
-                )}
-              </TableRow>
-            ))}
-            <TableRow>
-              <TableCell colSpan={3} sx={{ fontWeight: 500 }}>
-                Total
-              </TableCell>
-              <TableCell align="right" sx={{ fontWeight: 500 }}>
-                {formatMoney(total)}
-              </TableCell>
-              {canEdit && <TableCell />}
-            </TableRow>
-          </TableBody>
-        </Table>
-      </Paper>
+          ))}
+          <TableRow sx={{ '& td': { borderTop: '1px solid var(--ec-border-strong)', borderBottom: 0, fontWeight: 600 } }}>
+            <TableCell colSpan={3}>
+              Total
+            </TableCell>
+            <TableCell align="right">
+              {formatMoney(total)}
+            </TableCell>
+            {canEdit && <TableCell />}
+          </TableRow>
+        </TableBody>
+    </Table>
     </Stack>
   );
 }

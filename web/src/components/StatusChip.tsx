@@ -1,22 +1,27 @@
-import { Chip, type ChipProps } from '@mui/material';
+import { Box } from '@mui/material';
 import type { ClaimStatus } from '../gql/graphql';
 
-// Each claim step's label and colour. Record<ClaimStatus, ...> makes TypeScript
-// insist on an entry for every status, so a new status can't be forgotten.
-const LABELS: Record<ClaimStatus, string> = {
+export const STATUS_LABELS: Record<ClaimStatus, string> = {
   DRAFT: 'Draft',
   SUBMITTED: 'Waiting for manager',
   APPROVED: 'Approved',
   REJECTED: 'Rejected',
 };
 
-const COLORS: Record<ClaimStatus, ChipProps['color']> = {
-  DRAFT: 'default',
-  SUBMITTED: 'warning',
-  APPROVED: 'success',
-  REJECTED: 'error',
-};
-
 export function StatusChip({ status }: { status: ClaimStatus }) {
-  return <Chip size="small" label={LABELS[status]} color={COLORS[status]} />;
+  const key = status.toLowerCase(); // draft | submitted | approved | rejected
+  return (
+    <Box
+      component="span"
+      className="ec-status"
+      sx={{
+        display: 'inline-flex', alignItems: 'center', gap: '6px', height: 22, px: 1, borderRadius: '8px',
+        fontSize: 12, lineHeight: '16px', fontWeight: 500, whiteSpace: 'nowrap',
+        bgcolor: `var(--ec-status-${key}-bg)`, color: `var(--ec-status-${key}-text)`,
+        '&::before': { content: '""', width: 6, height: 6, borderRadius: '50%', bgcolor: 'currentColor' },
+      }}
+    >
+      {STATUS_LABELS[status]}
+    </Box>
+  );
 }

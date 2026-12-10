@@ -57,7 +57,7 @@ export function ClaimDecisions({ claimId }: { claimId: string }) {
       {approveError && <Alert severity="error">{approveError}</Alert>}
 
       <Stack direction="row" spacing={1}>
-        <Button variant="contained" color="success" disabled={busy || rejecting}
+        <Button variant="contained" disabled={busy || rejecting}
           onClick={() => void approve()}>
           Approve
         </Button>

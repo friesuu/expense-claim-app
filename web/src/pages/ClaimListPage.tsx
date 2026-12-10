@@ -1,23 +1,21 @@
-import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@apollo/client/react';
 import {
   Alert,
-  Button,
   Box,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
+  Button,
   Stack,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
-  type SelectChangeEvent,
+  type SelectChangeEvent
 } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import BigNumber from 'bignumber.js';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
+import { STATUS_LABELS, StatusChip } from '../components/StatusChip';
+import { formatDateTime, formatMoney } from '../format';
 import { graphql } from '../gql';
 import type { ClaimListQuery, ClaimStatus } from '../gql/graphql';
-import { StatusChip } from '../components/StatusChip';
-import { formatDateTime, formatMoney } from '../format';
 
 // The claims this user may see (the server applies rule 1), optionally one status only.
 const claimListQuery = graphql(`
@@ -124,22 +122,20 @@ export function ClaimListPage() {
         <Typography variant="h5" component="h1" sx={{ flexGrow: 1 }}>
           Claims
         </Typography>
-        <FormControl size="small" sx={{ minWidth: 220 }}>
-          <InputLabel id="status-filter-label">Status</InputLabel>
-            <Select
-              labelId="status-filter-label"
-              label="Status"
-              value={status ?? ''}
-              onChange={handleStatusChange}
-            >
-              <MenuItem value="">All</MenuItem>
-              {STATUSES.map((s) => (
-                <MenuItem key={s} value={s}>
-                  <StatusChip status={s} /> 
-                </MenuItem>
-              ))}
-            </Select>
-        </FormControl>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          aria-label="Filter by status"
+          value={status ?? ''}
+          onChange={(_e, value: string | null) => {
+            if (value !== null) setSearchParams(value ? { status: value } : {});
+          }}
+        >
+          <ToggleButton value="">All</ToggleButton>
+          {STATUSES.map((s) => (
+            <ToggleButton key={s} value={s}>{STATUS_LABELS[s]}</ToggleButton>
+          ))}
+        </ToggleButtonGroup>
         <Button
           component={RouterLink}
           to="/claims/new"

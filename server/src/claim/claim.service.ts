@@ -24,10 +24,7 @@ export class ClaimService {
     private readonly expenseRepository: Repository<Expense>,
   ) {}
 
-  async create(
-    input: CreateClaimInput,
-    currentUser: User,
-  ): Promise<Claim> {
+  async create(input: CreateClaimInput, currentUser: User): Promise<Claim> {
     const claim = this.claimRepository.create({
       ownerId: currentUser.userId,
       title: input.title ?? null,
@@ -106,14 +103,14 @@ export class ClaimService {
     }
   }
 
-  async updateTitle(
-    input: UpdateClaimInput,
-    currentUser: User,
-  ): Promise<Claim> {
+  async updateTitle(input: UpdateClaimInput,currentUser: User): Promise<Claim> {
     const claim = await this.findOneFor(input.claimId, currentUser);
     this.assertCanEdit(claim, currentUser);
 
-    if (input.title !== undefined) claim.title = input.title; // Prevents title from being wiped when other fields are changed in the future
+    if (input.title !== undefined && input.title !== claim.title) {
+      claim.title = input.title; // Prevents title from being wiped when other fields are changed in the future
+      claim.updatedAt = new Date();
+    }
     return this.claimRepository.save(claim);
   }
 
@@ -124,6 +121,10 @@ export class ClaimService {
   async send(claimId: string, currentUser: User): Promise<Claim> {
     const claim = await this.findOneFor(claimId, currentUser);
     this.assertCanEdit(claim, currentUser); // owner only; not already sent or approved
+
+    if (claim.status === ClaimStatus.REJECTED && !this.hasChangedSinceRejection(claim)) {
+      throw new BadRequestException('Change something before resubmitting this claim.');
+    }
 
     if (!claim.title) {
       throw new BadRequestException('Add a title before sending.');
@@ -178,5 +179,15 @@ export class ClaimService {
       throw new ForbiddenException(
         "You can't approve or reject your own claim.",
       );
+  }
+
+  async markChange(claimId: string) {
+    await this.claimRepository.update({ claimId }, { updatedAt: new Date() });
+  }
+
+  // True if the owner changed the claim (title or expenses) after the manager rejected it.
+  hasChangedSinceRejection(claim: Claim): boolean {
+    if (!claim.updatedAt || !claim.decidedAt) return false;
+    return claim.updatedAt > claim.decidedAt;
   }
 }

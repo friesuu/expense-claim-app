@@ -22,6 +22,7 @@ export const ClaimDetailsQuery = graphql(`
       ownerId
       rejectionReason
       decidedAt
+      hasChangedSinceRejection
       owner {
         userId
         name
@@ -67,6 +68,7 @@ export const UpdateClaimMutation = graphql(`
     updateClaim(input: $input) {
       claimId
       title
+      hasChangedSinceRejection
     }
   }
 `);

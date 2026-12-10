@@ -29,7 +29,7 @@ export function TitleForm({ defaultTitle, submitLabel, saving, disabled, onSave 
       noValidate
       onSubmit={handleSubmit((values) => onSave(values.title === '' ? null : values.title))}
     >
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
         <Controller
           name="title"
           control={control}
@@ -37,12 +37,19 @@ export function TitleForm({ defaultTitle, submitLabel, saving, disabled, onSave 
             <TextField
               {...field}
               inputRef={ref}
-              label="Title"
-              size="small"
+              variant="standard"
+              placeholder="Untitled claim"
               fullWidth
               disabled={disabled}
               error={Boolean(fieldState.error)}
               helperText={fieldState.error?.message ?? 'Optional while the claim is a draft'}
+              slotProps={{
+                input: {
+                  disableUnderline: true,
+                  sx: { fontSize: 32, lineHeight: '40px', fontWeight: 700, letterSpacing: '-0.01em' },
+                },
+                htmlInput: { 'aria-label': 'Claim title' },
+              }}
             />
           )}
         />

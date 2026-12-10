@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Paper,
   Stack,
   Table,
   TableBody,
@@ -97,41 +96,38 @@ export function ClaimDetailsPage() {
         </Alert>
       )}
 
-      {/* Summary */}
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Box
-          component="dl"
-          sx={{
-            m: 0,
-            display: 'grid',
-            gridTemplateColumns: 'max-content 1fr',
-            columnGap: 3,
-            rowGap: 1,
-            '& dt': { color: 'text.secondary' },
-            '& dd': { m: 0 },
-          }}
-        >
-          <dt>Made by</dt>
-          <dd>{claim.owner.name}</dd>
+      {/* Summary, shown as Notion-style properties */}
+      <Box
+        component="dl"
+        sx={{
+          m: 0,
+          display: 'grid',
+          gridTemplateColumns: '160px 1fr',
+          rowGap: 0.5,
+          '& dt, & dd': { m: 0, minHeight: 32, display: 'flex', alignItems: 'center' },
+          '& dt': { color: 'text.secondary' },
+        }}
+      >
+        <dt>Made by</dt>
+        <dd>{claim.owner.name}</dd>
 
-          <dt>Created</dt>
-          <dd>{formatDateTime(claim.createdAt)}</dd>
+        <dt>Created</dt>
+        <dd>{formatDateTime(claim.createdAt)}</dd>
 
-          {isDecided && claim.decidedBy && claim.decidedAt && (
-            <>
-              <dt>{claim.status === 'APPROVED' ? 'Approved by' : 'Rejected by'}</dt>
-              <dd>
-                {claim.decidedBy.name}, {formatDateTime(claim.decidedAt)}
-              </dd>
-            </>
-          )}
+        {isDecided && claim.decidedBy && claim.decidedAt && (
+          <>
+            <dt>{claim.status === 'APPROVED' ? 'Approved by' : 'Rejected by'}</dt>
+            <dd>
+              {claim.decidedBy.name}, {formatDateTime(claim.decidedAt)}
+            </dd>
+          </>
+        )}
 
-          <dt>Total</dt>
-          <dd>
-            <strong>{formatMoney(claim.total)}</strong>
-          </dd>
-        </Box>
-      </Paper>
+        <dt>Total</dt>
+        <dd>
+          <strong>{formatMoney(claim.total)}</strong>
+        </dd>
+      </Box>
 
       {/* Expenses */}
       <Stack spacing={1}>
@@ -142,36 +138,34 @@ export function ClaimDetailsPage() {
         {claim.expenses.length === 0 ? (
           <Typography sx={{ color: 'text.secondary' }}>No expenses yet.</Typography>
         ) : (
-          <Paper variant="outlined">
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Date</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell>Description</TableCell>
-                  <TableCell align="right">Amount</TableCell>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>Date</TableCell>
+                <TableCell>Type</TableCell>
+                <TableCell>Description</TableCell>
+                <TableCell align="right">Amount</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {claim.expenses.map((expense) => (
+                <TableRow key={expense.expenseId}>
+                  <TableCell>{formatDay(expense.expenseDate)}</TableCell>
+                  <TableCell>{expense.expenseType.typeName}</TableCell>
+                  <TableCell>{expense.description}</TableCell>
+                  <TableCell align="right">{formatMoney(expense.amount)}</TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {claim.expenses.map((expense) => (
-                  <TableRow key={expense.expenseId}>
-                    <TableCell>{formatDay(expense.expenseDate)}</TableCell>
-                    <TableCell>{expense.expenseType.typeName}</TableCell>
-                    <TableCell>{expense.description}</TableCell>
-                    <TableCell align="right">{formatMoney(expense.amount)}</TableCell>
-                  </TableRow>
-                ))}
-                <TableRow>
-                  <TableCell colSpan={3} sx={{ fontWeight: 500 }}>
-                    Total
-                  </TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 500 }}>
-                    {formatMoney(claim.total)}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </Paper>
+              ))}
+              <TableRow sx={{ '& td': { borderTop: '1px solid var(--ec-border-strong)', borderBottom: 0, fontWeight: 600 } }}>
+                <TableCell colSpan={3}>
+                  Total
+                </TableCell>
+                <TableCell align="right">
+                  {formatMoney(claim.total)}
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         )}
       </Stack>
     </Stack>

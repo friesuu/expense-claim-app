@@ -151,3 +151,104 @@ flowchart TD
 - Can we use cards instead of screens?
 - Unclear how many roles are needed to build this app. Staff and manager are listed, but it seems to need a higher position like admin/finance
 - Unsure if fixing a claim after rejection uses the same form or if a different form needs to be created
+
+
+## 8. Phase 2 Changes
+
+Rules carry on from Rule 11 in §5, starting at Rule 12. Each rule is marked (new) or (changed). A changed rule says which earlier line it replaces and why.
+
+### Login
+
+**Rule 12 (changed):** Users log in with their email and password. Only active users can log in. Letter case matters in emails, so `Thierry@x.com` and `thierry@x.com` are different emails.
+- Replaces: §2 Not included, "No real login"
+- Why: the app has to know who each user really is before it can check what they're allowed to do.
+
+**Rule 13 (new):** There's no sign-up screen and no "forgot password". New accounts can't be created from the login page.
+
+**Rule 14 (new):** A password has at least 12 characters. The server stores only an argon2 hash of it, never the password itself.
+
+**Rule 15 (new):** A wrong email and a wrong password show the same message, "Email or password is wrong", so nobody can find out which emails exist.
+
+**Rule 16 (new):** After 5 wrong passwords, the account is locked for 15 minutes. A correct password resets the count. The 15 minutes starts from the 5th wrong try and password attempts during locked don't count. A locked account trying to log in sees "Account locked. Incorrect password entered 5 times. Wait for 15 minutes" on the login page.
+
+**Rule 17 (new):** A login lasts 8 hours. After that, the user has to log in again.
+
+**Rule 18 (new):** Logging out ends the login, so it can't be used again.
+
+**Rule 19 (new):** When a user is made inactive, their next request is blocked, even if they're still logged in.
+
+**Rule 20 (new):** The sample data has users with made-up names, each with their own test password: at least 2 staff, 2 managers and 1 inactive user.
+
+### Roles
+
+**Rule 21 (new):** Every request needs a login. A request without one is blocked with "Please log in".
+
+**Rule 22 (changed):** The server gets the user from the login. The "Use as" box and the x-user-id header are removed.
+- Replaces: the "Use as" box and the x-user-id header
+- Why: anyone could pick any user in the box or send any header, so they proved nothing about who was asking.
+
+**Rule 23 (new):** Only managers can approve, reject and see the monthly report. When staff try, even through the API, it's blocked with "You can't do this".
+
+**Rule 24 (new):** When staff ask for someone else's claim, they get "Claim not found", so they can't tell whether it exists.
+
+**Rule 25 (new):** Screens hide the buttons a user can't use. Hiding buttons only changes what people see; the server is what really stops them.
+
+### Claim history
+
+**Rule 26 (new):** Every action on a claim adds a row to its history: created, saved, sent, approved and rejected. Each change saved to a claim counts, such as changing the title, adding an expense or removing an expense. Each row records who did it, when, what they did, the status before and after, and the rejection reason when there is one.
+
+**Rule 27 (new):** The history is shown on the claim details page, newest first. Users see the history only of claims they can see.
+
+**Rule 28 (new):** Nobody can edit or delete the history, even through the API.
+
+**Rule 29 (new):** If the history row can't be saved, the claim change fails too. A claim never changes without a history row.
+
+**Rule 30 (changed):** Sending a claim again clears the old decision and reason from the claim, but the history keeps them.
+- Replaces: §6 Rule 12, "the old reason no longer shows"
+- Why: the old decision and reason are now kept in the history, so they still show there.
+
+### Monthly report
+
+**Rule 31 (changed):** Managers can see a monthly report of approved claims.
+- Replaces: §2 Not included, "No reports"
+- Why: managers need monthly totals without copying claims into a spreadsheet.
+
+**Rule 32 (new):** The report has approved claims only, picked by the month they were approved, in Malaysia time.
+
+**Rule 33 (new):** The report has two tables: by expense type and by staff member. Each row has a count and a total, with a grand total at the bottom.
+
+**Rule 34 (new):** Totals are exact to the cent, the two grand totals match, and the server does all the adding.
+
+**Rule 35 (new):** An empty month shows "No approved claims this month".
+
+**Rule 36 (new):** The report can be exported to Excel, with amounts as numbers with 2 decimal places.
+
+### Claim list
+
+**Rule 37 (changed):** The claim list shows 20 claims per page, newest first, with a search by title. The search works together with the status filter. The server does the paging and the search.
+- Replaces: §3 Claim list (all claims on one page, filtered by status only)
+- Why: with many claims, one long page makes it hard to find a claim.
+
+**Rule 38 (new):** The sample data has at least 60 claims over 3 months.
+
+### New messages
+1. "Please log in"
+2. "Email or password is wrong"
+3. "Account locked. Incorrect password entered 5 times. Wait for 15 minutes"
+4. "Account token expired. Please sign in again to continue"
+5. "Inactive user. Unable to send any request"
+6. "You can't do this"
+7. "Claim not found"
+8. "No approved claims this month"
+
+### Open Questions
+1. What does a locked account see? 
+- The login page shows "Account locked. Incorrect password entered 5 times. Wait for 15 minutes". They can't log in until the 15 minutes are over, so they can't do anything else in the app
+2. Does a wrong password during the lock count? And does the 15 minutes start from the 5th wrong try?
+- No. Password field will be locked when on lock count and the 15 minutes will start from the 5th wrong try
+3. What counts as "saved" in the history? Changing the title? Adding or removing an expense? 
+- Every action, changing the title, adding and removing expenses or basically anything done by the claim
+4. When do the 8 hours start? From login, or extended each time the user does something? 
+- From login
+5. Does letter case matter in emails? 
+- yes

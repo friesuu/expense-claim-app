@@ -118,9 +118,9 @@ export class ClaimResolver {
       ? this.userService.findOne(claim.decidedById)
       : null;
   }
-  
+
   // Lets the screen know whether a rejected claim has been fixed, so it can enable "Resubmit".
-@ResolveField(() => Boolean)
+  @ResolveField(() => Boolean)
   hasChangedSinceRejection(@Parent() claim: Claim): boolean {
     return this.claimService.hasChangedSinceRejection(claim);
   }

@@ -24,9 +24,6 @@ const light = {
   shadowPopover: 'inset 0 1px 0 #ffffffe6, inset 0 0 0 0.5px #ffffffa6, 0 0 0 0.5px #0f0f0f14, 0 8px 24px #0f0f0f0f, 0 24px 56px #0f0f0f1a',
 };
 
-// Set to true to follow the computer's dark mode again.
-const ENABLE_DARK_MODE = false;
-
 const dark: typeof light = {
   bg: '#191919', bgSidebar: '#202020', bgHover: '#ffffff0d', bgActive: '#ffffff1a',
   border: '#2f2f2f', borderStrong: '#3f3f3f', borderControl: '#6b6a67',
@@ -82,10 +79,11 @@ const SQUIRCLE = [
 ].join(', ');
 
 const options: ThemeOptions = {
-  cssVariables: { colorSchemeSelector: 'media' },
-  colorSchemes: ENABLE_DARK_MODE
-    ? { light: { palette: palette(light) }, dark: { palette: palette(dark) } }
-    : { light: { palette: palette(light) } },
+  cssVariables: { colorSchemeSelector: '.%s-mode' },
+  colorSchemes: { 
+    light: { palette: palette(light) }, 
+    dark: { palette: palette(dark) } 
+  },
   shape: { borderRadius: 12 },
   typography: {
     fontFamily: 'ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif',
@@ -102,7 +100,7 @@ const options: ThemeOptions = {
     MuiCssBaseline: {
       styleOverrides: {
         ':root': cssVars(light),
-        ...(ENABLE_DARK_MODE ? { '@media (prefers-color-scheme: dark)': { ':root': cssVars(dark) } } : {}),
+        ':root.dark-mode': cssVars(dark),
         body: { WebkitFontSmoothing: 'antialiased' },
         [SQUIRCLE]: { cornerShape: 'superellipse(1.6)' },
         '@media (prefers-reduced-motion: reduce)': { '*': { transition: 'none !important' } },
@@ -219,7 +217,7 @@ const options: ThemeOptions = {
     // Status filter: Apple segmented control
     MuiToggleButtonGroup: {
       styleOverrides: {
-        root: { background: v('bg-hover'), padding: 2, borderRadius: 12, gap: 2 },
+        root: { background: v('bg-hover'), padding: 4, borderRadius: 12, gap: 2 },
         grouped: { border: 0, margin: 0, borderRadius: '10px !important' },
       },
     },

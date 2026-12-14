@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useMatch } from 'react-router';
 import { Box, List, ListItemButton, Typography } from '@mui/material';
 import { UseAsSelection } from './UseAsSelection';
+import { ThemeModeSelection } from './ThemeModeSelection';
 
 // Notion-style shell: sidebar on the left, the current page on the right.
 export function Layout() {
@@ -19,6 +20,7 @@ export function Layout() {
           <ListItemButton component={NavLink} to="/claims/new">New claim</ListItemButton>
         </List>
         <Box sx={{ mt: 'auto', p: 1, display: 'grid', gap: 1 }}>
+          <ThemeModeSelection />
           <UseAsSelection />
           <Typography variant="caption" color="text.secondary">Practice app. "Use as" is not secure.</Typography>
         </Box>

@@ -103,7 +103,10 @@ export class ClaimService {
     }
   }
 
-  async updateTitle(input: UpdateClaimInput,currentUser: User): Promise<Claim> {
+  async updateTitle(
+    input: UpdateClaimInput,
+    currentUser: User,
+  ): Promise<Claim> {
     const claim = await this.findOneFor(input.claimId, currentUser);
     this.assertCanEdit(claim, currentUser);
 
@@ -122,8 +125,13 @@ export class ClaimService {
     const claim = await this.findOneFor(claimId, currentUser);
     this.assertCanEdit(claim, currentUser); // owner only; not already sent or approved
 
-    if (claim.status === ClaimStatus.REJECTED && !this.hasChangedSinceRejection(claim)) {
-      throw new BadRequestException('Change something before resubmitting this claim.');
+    if (
+      claim.status === ClaimStatus.REJECTED &&
+      !this.hasChangedSinceRejection(claim)
+    ) {
+      throw new BadRequestException(
+        'Change something before resubmitting this claim.',
+      );
     }
 
     if (!claim.title) {

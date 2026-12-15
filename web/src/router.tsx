@@ -1,22 +1,27 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { RequireLogin } from './auth/RequireLogin';
 import { Layout } from './components/Layout';
 import { ClaimListPage } from './pages/ClaimListPage';
 import { ClaimDetailsPage } from './pages/ClaimDetailsPage';
 import { ClaimFormPage } from './pages/ClaimFormPage';
 import { LoginPage } from './pages/LoginPage';
 
-// Which page goes with which address. Every page sits inside the Layout.
+// Which page goes with which address. Every page except login needs a login and sits inside the Layout.
 export const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
   {
-    element: <Layout />,
+    element: <RequireLogin />,
     children: [
-      { path: '/', element: <Navigate to="/claims" replace /> },
-      { path: '/claims', element: <ClaimListPage /> },
-      { path: '/claims/new', element: <ClaimFormPage /> },
-      { path: '/claims/:claimId', element: <ClaimDetailsPage /> },
-      { path: '/claims/:claimId/edit', element: <ClaimFormPage /> },
-      { path: '/claims/new', element: <ClaimFormPage /> },
+      {
+        element: <Layout />,
+        children: [
+          { path: '/', element: <Navigate to="/claims" replace /> },
+          { path: '/claims', element: <ClaimListPage /> },
+          { path: '/claims/new', element: <ClaimFormPage /> },
+          { path: '/claims/:claimId', element: <ClaimDetailsPage /> },
+          { path: '/claims/:claimId/edit', element: <ClaimFormPage /> },
+        ],
+      },
     ],
   },
-  { path: '/login', element: <LoginPage/> },
 ]);

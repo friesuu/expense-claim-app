@@ -25,7 +25,7 @@ async function bootstrap() {
   app.enableCors({
     // Any port, but only on this computer
     origin: /^http:\/\/(localhost|127\.0\.0\.1):\d+$/,
-    allowedHeaders: ['Content-Type', 'x-user-id'],
+    allowedHeaders: ['Content-Type'],
     credentials: true, // Let the browser send login cookie across ports
   });
 

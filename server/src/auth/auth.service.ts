@@ -8,7 +8,8 @@ import {
 } from './login-lock.js';
 import { checkPassword, DUMMY_PASSWORD_HASH } from './password.js';
 
-const LOCKED = 'Account locked. Incorrect password entered 5 times. Wait for 15 minutes';
+const LOCKED =
+  'Account locked. Incorrect password entered 5 times. Wait for 15 minutes';
 const WRONG_LOGIN = 'Email or password is wrong';
 
 @Injectable()

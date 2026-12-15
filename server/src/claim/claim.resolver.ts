@@ -1,4 +1,4 @@
-import { NotFoundException, UseGuards } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import {
   Args,
   ID,
@@ -9,7 +9,6 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { CurrentUser } from '../user/current-use.decorator.js';
-import { CurrentUserGuard } from '../user/current-user.guard.js';
 import { User } from '../user/entities/user.entity.js';
 import { ClaimStatus } from './claim-status.enum.js';
 import { ClaimService } from './claim.service.js';
@@ -20,9 +19,10 @@ import { Claim } from './entities/claim.entity.js';
 import { Expense } from './expense/expense.entity.js';
 import { ExpenseService } from './expense/expense.service.js';
 import { UserService } from '../user/user.service.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { UserRole } from '../user/user-role.enum.js';
 
 @Resolver(() => Claim)
-@UseGuards(CurrentUserGuard)
 export class ClaimResolver {
   constructor(
     private readonly claimService: ClaimService,
@@ -77,6 +77,7 @@ export class ClaimResolver {
     return this.claimService.send(claimId, currentUser);
   }
 
+  @Roles(UserRole.MANAGER)
   @Mutation(() => Claim)
   approveClaim(
     @Args('claimId', { type: () => ID }) claimId: string,
@@ -85,6 +86,7 @@ export class ClaimResolver {
     return this.claimService.approve(claimId, currentUser);
   }
 
+  @Roles(UserRole.MANAGER)
   @Mutation(() => Claim)
   rejectClaim(
     @Args('input') input: RejectClaimInput,

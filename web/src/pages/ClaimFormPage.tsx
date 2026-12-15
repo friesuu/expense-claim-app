@@ -1,10 +1,7 @@
-import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router';
 import { skipToken, useMutation, useQuery } from '@apollo/client/react';
 import { Alert, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
-import { AddExpenseForm } from '../components/claim-form/AddExpenseForm';
-import { ExpenseList } from '../components/claim-form/ExpenseList';
-import { TitleForm } from '../components/claim-form/TitleForm';
-import { StatusChip } from '../components/StatusChip';
+import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router';
+import { useCurrentUser } from '../auth/useCurrentUser';
 import {
   ClaimDetailsQuery,
   CreateClaimMutation,
@@ -15,22 +12,23 @@ import {
   refreshClaimsAfterMutation,
 } from '../claim-workflow/operations';
 import { canEditClaim } from '../claim-workflow/permissions';
-import { getCurrentUserId, useCurrentUserId } from '../current-user';
+import { AddExpenseForm } from '../components/claim-form/AddExpenseForm';
+import { ExpenseList } from '../components/claim-form/ExpenseList';
+import { TitleForm } from '../components/claim-form/TitleForm';
+import { StatusChip } from '../components/StatusChip';
 
 export function ClaimFormPage() {
   const { claimId } = useParams();
-  const userId = useCurrentUserId();
+  const { currentUser } = useCurrentUser();
 
-  if (!userId) {
-    return <Alert severity="info">Choose a user in the “Use as” box.</Alert>;
-  }
+  if (!currentUser) return null; // RequireLogin has already sent logged-out users to /login
 
   return claimId
-    ? <EditClaim key={claimId + ':' + userId} claimId={claimId} userId={userId} />
-    : <NewClaim key={userId} userId={userId} />;
+    ? <EditClaim key={claimId} claimId={claimId} userId={currentUser.userId} />
+    : <NewClaim />;
 }
 
-function NewClaim({ userId }: { userId: string }) {
+function NewClaim() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const [createClaim, { loading, error }] = useMutation(CreateClaimMutation, {
@@ -40,7 +38,7 @@ function NewClaim({ userId }: { userId: string }) {
   async function handleSave(title: string | null) {
     try {
       const { data } = await createClaim({ variables: { input: { title } } });
-      if (data && getCurrentUserId() === userId) {
+      if (data) {
         navigate('/claims/' + data.createClaim.claimId + '/edit', {
           replace: true,
           state,
@@ -111,9 +109,7 @@ function EditClaim({ claimId, userId }: { claimId: string; userId: string }) {
   async function handleSubmitClaim() {
     try {
       await sendClaim({ variables: { claimId } });
-      if (getCurrentUserId() === userId) {
-        navigate(detailsPath, { replace: true, state });
-      }
+      navigate(detailsPath, { replace: true, state });
     } catch {
       // Apollo exposes the error below.
     }

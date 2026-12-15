@@ -2,7 +2,7 @@
 
 A practice app where staff enter expense claims and send them to a manager, who approves or rejects them. Totals are exact to the cent, in RM.
 
-Runs only on your own PC, with fake data. Everyone logs in with an email and password (see [Test logins](#test-logins)). The "Use as" box is still on the screen until Phase 2 Task 2 removes it, and it is **not secure**.
+Runs only on your own PC, with fake data. Everyone logs in with an email and password (see [Test logins](#test-logins)). 
 
 ## What you need
 

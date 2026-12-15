@@ -1,4 +1,3 @@
-import { Link as RouterLink, useLocation, useParams } from 'react-router';
 import { useQuery } from '@apollo/client/react';
 import {
   Alert,
@@ -13,12 +12,13 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { Link as RouterLink, useLocation, useParams } from 'react-router';
+import { ClaimDecisions } from '../claim-workflow/ClaimDecisions';
+import { ClaimDetailsQuery } from '../claim-workflow/operations';
+import { canDecideClaim, canEditClaim } from '../claim-workflow/permissions';
 import { StatusChip } from '../components/StatusChip';
 import { formatDateTime, formatDay, formatMoney } from '../format';
-import { ClaimDecisions } from '../claim-workflow/ClaimDecisions';
-import { ClaimDetailsQuery, UsersQuery } from '../claim-workflow/operations';
-import { canDecideClaim, canEditClaim } from '../claim-workflow/permissions';
-import { useCurrentUserId } from '../current-user';
+import { useCurrentUser } from '../auth/useCurrentUser';
 
 export function ClaimDetailsPage() {
   const { claimId = '' } = useParams();
@@ -26,9 +26,9 @@ export function ClaimDetailsPage() {
     variables: { claimId },
   });
 
-  const userId = useCurrentUserId();
-  const users = useQuery(UsersQuery);
-  const role = users.data?.users.find((user) => user.userId === userId)?.role;
+  const { currentUser } = useCurrentUser();
+  const userId = currentUser?.userId ?? null;
+  const role = currentUser?.role;
   const location = useLocation();
   const listSearch = typeof location.state?.claimsSearch === 'string'
     ? location.state.claimsSearch

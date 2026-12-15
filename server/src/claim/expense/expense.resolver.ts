@@ -1,4 +1,4 @@
-import { NotFoundException, UseGuards } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import {
   Args,
   ID,
@@ -7,17 +7,15 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { ExpenseType } from '../../expense-type/expense-type.entity.js';
+import { ExpenseTypeService } from '../../expense-type/expense-type.service.js';
+import { CurrentUser } from '../../user/current-use.decorator.js';
+import { User } from '../../user/entities/user.entity.js';
+import { AddExpenseInput } from './dto/add-expense.input.js';
 import { Expense } from './expense.entity.js';
 import { ExpenseService } from './expense.service.js';
-import { AddExpenseInput } from './dto/add-expense.input.js';
-import { User } from '../../user/entities/user.entity.js';
-import { CurrentUserGuard } from '../../user/current-user.guard.js';
-import { CurrentUser } from '../../user/current-use.decorator.js';
-import { ExpenseTypeService } from '../../expense-type/expense-type.service.js';
-import { ExpenseType } from '../../expense-type/expense-type.entity.js';
 
 @Resolver(() => Expense)
-@UseGuards(CurrentUserGuard)
 export class ExpenseResolver {
   constructor(
     private readonly expenseService: ExpenseService,

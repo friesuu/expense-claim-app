@@ -2,10 +2,14 @@ import { NavLink, Outlet, useMatch } from 'react-router';
 import { Box, List, ListItemButton, Typography } from '@mui/material';
 import { UseAsSelection } from './UseAsSelection';
 import { ThemeModeSelection } from './ThemeModeSelection';
+import { LogoutButton } from './LogoutButton';
+import { useQuery } from '@apollo/client/react';
+import { MeQuery } from '../auth/operations';
 
 // Notion-style shell: sidebar on the left, the current page on the right.
 export function Layout() {
   const isList = useMatch('/claims') !== null; // the list gets a wider page
+  const me = useQuery(MeQuery);
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '240px 1fr' }, minHeight: '100vh' }}>
@@ -23,6 +27,12 @@ export function Layout() {
           <ThemeModeSelection />
           <UseAsSelection />
           <Typography variant="caption" color="text.secondary">Practice app. "Use as" is not secure.</Typography>
+          {me.data && (
+            <Typography variant="body2" color="text.secondary">
+              Logged in as {me.data.me.name} ({me.data.me.role === 'MANAGER' ? 'Manager' : 'Staff'})
+            </Typography>
+          )}
+          <LogoutButton />
         </Box>
       </Box>
 

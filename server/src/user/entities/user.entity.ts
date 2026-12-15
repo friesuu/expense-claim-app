@@ -16,4 +16,21 @@ export class User {
   @Field(() => String)
   @Column({ name: 'name', type: 'text' })
   name!: string;
+
+  @Field()
+  @Column({ name: 'email', type: 'text' })
+  email!: string;
+
+  @Column({ name: 'password_hash', type: 'text' })
+  passwordHash!: string;
+
+  @Field(() => Boolean)
+  @Column({ name: 'is_active', type: 'boolean' })
+  isActive!: boolean;
+
+  @Column({ name: 'failed_login_count', type: 'integer', default: 0 })
+  failedLoginCount!: number;
+
+  @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
+  lockedUntil!: Date | null;
 }

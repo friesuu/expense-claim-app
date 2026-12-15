@@ -18,5 +18,6 @@ export function getEnv() {
       password: required('DB_PASSWORD'),
       name: required('DB_NAME'),
     },
+    jwtSecret: required('JWT_SECRET'),
   };
 }

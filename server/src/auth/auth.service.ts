@@ -6,10 +6,9 @@ import {
   afterWrongPassword,
   isLocked,
 } from './login-lock.js';
-import { checkPassword } from './password.js';
+import { checkPassword, DUMMY_PASSWORD_HASH } from './password.js';
 
-const LOCKED =
-  'Account locked. Incorrect password entered 5 times. Wait for 15 minutes';
+const LOCKED = 'Account locked. Incorrect password entered 5 times. Wait for 15 minutes';
 const WRONG_LOGIN = 'Email or password is wrong';
 
 @Injectable()
@@ -19,7 +18,10 @@ export class AuthService {
   async login(email: string, password: string): Promise<User> {
     const user = await this.userService.findByEmail(email);
 
-    if (!user || !user.isActive) throw new UnauthorizedException(WRONG_LOGIN);
+    if (!user || !user.isActive) {
+      await checkPassword(DUMMY_PASSWORD_HASH, password); // costs the same time as a real check
+      throw new UnauthorizedException(WRONG_LOGIN);
+    }
 
     const now = new Date();
     if (isLocked(user, now)) throw new UnauthorizedException(LOCKED);

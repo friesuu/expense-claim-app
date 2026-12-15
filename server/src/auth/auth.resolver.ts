@@ -1,13 +1,12 @@
-import { UseGuards } from '@nestjs/common';
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
+import type { Response } from 'express';
 import { CurrentUser } from '../user/current-use.decorator.js';
 import { User } from '../user/entities/user.entity.js';
-import { AuthService } from './auth.service.js';
-import { JwtAuthGuard } from './jwt-auth.guard.js';
-import { LoginInput } from './login.input.js';
 import { AUTH_COOKIE, SESSION_DURATION_SECONDS } from './auth.constant.js';
-import type { Response } from 'express';
+import { AuthService } from './auth.service.js';
+import { LoginInput } from './login.input.js';
+import { Public } from './public.decorator.js';
 
 const cookieOptions = {
   httpOnly: true,
@@ -22,6 +21,7 @@ export class AuthResolver {
     private readonly jwtService: JwtService,
   ) {}
 
+  @Public()
   @Mutation(() => User)
   async login(
     @Args('input') input: LoginInput,
@@ -36,6 +36,7 @@ export class AuthResolver {
     return user;
   }
 
+  @Public()
   @Mutation(() => Boolean)
   logout(@Context() ctx: { res: Response }) {
     ctx.res.clearCookie(AUTH_COOKIE, cookieOptions);
@@ -43,7 +44,6 @@ export class AuthResolver {
   }
 
   @Query(() => User)
-  @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: User) {
     return user;
   }

@@ -1,16 +1,6 @@
 import type { ApolloCache } from '@apollo/client';
 import { graphql } from '../gql';
 
-export const UsersQuery = graphql(`
-  query Users {
-    users {
-      userId
-      name
-      role
-    }
-  }
-`);
-
 export const ClaimDetailsQuery = graphql(`
   query ClaimDetails($claimId: ID!) {
     claim(claimId: $claimId) {

@@ -176,9 +176,7 @@ export class ClaimService {
   // Throws if the decision isn't allowed; does nothing if it is.
   private assertCanDecide(claim: Claim, user: User): void {
     if (user.role !== UserRole.MANAGER)
-      throw new ForbiddenException(
-        'Only managers can approve or reject claims.',
-      );
+      throw new ForbiddenException("You can't do this");
     if (claim.status !== ClaimStatus.SUBMITTED)
       throw new BadRequestException(
         'Only sent claims can be approved or rejected.',

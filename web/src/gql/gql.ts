@@ -17,7 +17,6 @@ type Documents = {
     "\n    mutation Login ($input: LoginInput!) {\n        login(input: $input) {\n            userId\n            name\n            role\n        }\n    }\n": typeof types.LoginDocument,
     "\n    mutation Logout {\n        logout\n    }    \n": typeof types.LogoutDocument,
     "\n  query Me {\n    me {\n      userId\n      name\n      role\n    }\n  }\n": typeof types.MeDocument,
-    "\n  query Users {\n    users {\n      userId\n      name\n      role\n    }\n  }\n": typeof types.UsersDocument,
     "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      ownerId\n      rejectionReason\n      decidedAt\n      hasChangedSinceRejection\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n": typeof types.ClaimDetailsDocument,
     "\n  query ExpenseTypes {\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n": typeof types.ExpenseTypesDocument,
     "\n  mutation CreateClaim($input: CreateClaimInput!) {\n    createClaim(input: $input) {\n      claimId\n    }\n  }\n": typeof types.CreateClaimDocument,
@@ -33,7 +32,6 @@ const documents: Documents = {
     "\n    mutation Login ($input: LoginInput!) {\n        login(input: $input) {\n            userId\n            name\n            role\n        }\n    }\n": types.LoginDocument,
     "\n    mutation Logout {\n        logout\n    }    \n": types.LogoutDocument,
     "\n  query Me {\n    me {\n      userId\n      name\n      role\n    }\n  }\n": types.MeDocument,
-    "\n  query Users {\n    users {\n      userId\n      name\n      role\n    }\n  }\n": types.UsersDocument,
     "\n  query ClaimDetails($claimId: ID!) {\n    claim(claimId: $claimId) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      ownerId\n      rejectionReason\n      decidedAt\n      hasChangedSinceRejection\n      owner {\n        userId\n        name\n      }\n      decidedBy {\n        userId\n        name\n      }\n      expenses {\n        expenseId\n        description\n        expenseDate\n        amount\n        expenseType {\n          expenseTypeId\n          typeName\n        }\n      }\n    }\n  }\n": types.ClaimDetailsDocument,
     "\n  query ExpenseTypes {\n    expenseTypes {\n      expenseTypeId\n      typeName\n      isActive\n    }\n  }\n": types.ExpenseTypesDocument,
     "\n  mutation CreateClaim($input: CreateClaimInput!) {\n    createClaim(input: $input) {\n      claimId\n    }\n  }\n": types.CreateClaimDocument,
@@ -72,10 +70,6 @@ export function graphql(source: "\n    mutation Logout {\n        logout\n    } 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query Me {\n    me {\n      userId\n      name\n      role\n    }\n  }\n"): (typeof documents)["\n  query Me {\n    me {\n      userId\n      name\n      role\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query Users {\n    users {\n      userId\n      name\n      role\n    }\n  }\n"): (typeof documents)["\n  query Users {\n    users {\n      userId\n      name\n      role\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

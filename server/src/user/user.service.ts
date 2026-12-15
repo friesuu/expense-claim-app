@@ -10,10 +10,6 @@ export class UserService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  // create(createUserInput: CreateUserInput) {
-  //   return 'This action adds a new user';
-  // }
-
   findAll(): Promise<User[]> {
     return this.userRepository.find({ order: { name: 'ASC' } });
   }
@@ -22,11 +18,14 @@ export class UserService {
     return this.userRepository.findOneBy({ userId });
   }
 
-  // update(id: number, updateUserInput: UpdateUserInput) {
-  //   return `This action updates a #${id} user`;
-  // }
+  findByEmail(email: string): Promise<User | null> {
+    return this.userRepository.findOneBy({ email });
+  }
 
-  // remove(id: number) {
-  //   return `This action removes a #${id} user`;
-  // }
+  async saveLockState(
+    userId: string,
+    lockState: Pick<User, 'failedLoginCount' | 'lockedUntil'>,
+  ): Promise<void> {
+    await this.userRepository.update({ userId }, lockState);
+  }
 }

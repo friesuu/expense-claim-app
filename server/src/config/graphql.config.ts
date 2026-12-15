@@ -1,5 +1,5 @@
 import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 
 export function graphqlConfig(): ApolloDriverConfig {
   return {
@@ -11,6 +11,6 @@ export function graphqlConfig(): ApolloDriverConfig {
     // A test page at http://localhost:3000/graphql
     graphiql: true,
     // Give every resolver and guard access to the HTTP request (for the x-user-id header)
-    context: ({ req }: { req: Request }) => ({ req }),
+    context: ({ req, res }: { req: Request; res: Response }) => ({ req, res }),
   };
 }

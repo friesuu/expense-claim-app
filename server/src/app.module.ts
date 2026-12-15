@@ -9,6 +9,7 @@ import { graphqlConfig } from './config/graphql.config.js';
 import { ExpenseTypeModule } from './expense-type/expense-type.module.js';
 import { ClaimModule } from './claim/claim.module.js';
 import { UserModule } from './user/user.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { UserModule } from './user/user.module.js';
     ExpenseTypeModule,
     ClaimModule,
     UserModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -23,6 +23,7 @@ type Claim {
   decidedById: ID
   expenses: [Expense!]!
   hasChangedSinceRejection: Boolean!
+  history: [ClaimEvent!]!
   owner: User!
   ownerId: ID!
   rejectionReason: String
@@ -34,6 +35,26 @@ type Claim {
   """
   total: String!
   updatedAt: DateTime
+}
+
+type ClaimEvent {
+  action: ClaimEventAction!
+  actor: User!
+  actorId: ID!
+  claimEventId: ID!
+  claimId: ID!
+  createdAt: DateTime!
+  reason: String
+  statusAfter: ClaimStatus!
+  statusBefore: ClaimStatus
+}
+
+enum ClaimEventAction {
+  APPROVED
+  CREATED
+  REJECTED
+  SAVED
+  SENT
 }
 
 enum ClaimStatus {

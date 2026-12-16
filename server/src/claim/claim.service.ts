@@ -7,13 +7,21 @@ import {
 import { CreateClaimInput } from './dto/create-claim.input.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Claim } from './entities/claim.entity.js';
-import { FindOptionsWhere, Not, Repository } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  FindOptionsWhere,
+  Not,
+  Repository,
+} from 'typeorm';
 import { ClaimStatus } from './claim-status.enum.js';
 import { User } from '../user/entities/user.entity.js';
 import { UserRole } from '../user/user-role.enum.js';
 import { UpdateClaimInput } from './dto/update-claim.input.js';
 import { Expense } from './expense/expense.entity.js';
 import { RejectClaimInput } from './dto/reject-claim.input.js';
+import { ClaimEventService } from './event/claim-event-service.js';
+import { ClaimEventAction } from './event/claim-event-action.enum.js';
 
 @Injectable()
 export class ClaimService {
@@ -22,6 +30,8 @@ export class ClaimService {
     private readonly claimRepository: Repository<Claim>,
     @InjectRepository(Expense)
     private readonly expenseRepository: Repository<Expense>,
+    private readonly claimEventService: ClaimEventService,
+    private readonly dataSource: DataSource, // Groups transactions into one
   ) {}
 
   async create(input: CreateClaimInput, currentUser: User): Promise<Claim> {
@@ -32,7 +42,11 @@ export class ClaimService {
     });
 
     // Saving to database
-    return this.claimRepository.save(claim);
+    return this.saveWithHistory(claim, {
+      actor: currentUser,
+      action: ClaimEventAction.CREATED,
+      statusBefore: null,
+    });
   }
 
   // Rule 1: staff see only their own claims.
@@ -86,21 +100,18 @@ export class ClaimService {
   // Rules 3, 9 and 15: only the owner can change a claim, and only while it's a draft or rejected.
   // Throws if the change isn't allowed; does nothing if it is.
   assertCanEdit(claim: Claim, user: User): void {
-    if (claim.ownerId !== user.userId) {
+    if (claim.ownerId !== user.userId)
       throw new ForbiddenException(
         'Only the person who made this claim can change or send it.',
       );
-    }
-    if (claim.status === ClaimStatus.SUBMITTED) {
+    if (claim.status === ClaimStatus.SUBMITTED)
       throw new BadRequestException(
         "This claim is waiting for a manager and can't be changed.",
       );
-    }
-    if (claim.status === ClaimStatus.APPROVED) {
+    if (claim.status === ClaimStatus.APPROVED)
       throw new BadRequestException(
         "This claim has been approved and can't be changed.",
       );
-    }
   }
 
   async updateTitle(
@@ -110,11 +121,15 @@ export class ClaimService {
     const claim = await this.findOneFor(input.claimId, currentUser);
     this.assertCanEdit(claim, currentUser);
 
-    if (input.title !== undefined && input.title !== claim.title) {
-      claim.title = input.title; // Prevents title from being wiped when other fields are changed in the future
-      claim.updatedAt = new Date();
-    }
-    return this.claimRepository.save(claim);
+    if (input.title === undefined || input.title === claim.title) return claim; // nothing changed, so nothing to save or record
+
+    claim.title = input.title;
+    claim.updatedAt = new Date();
+    return this.saveWithHistory(claim, {
+      actor: currentUser,
+      action: ClaimEventAction.SAVED,
+      statusBefore: claim.status,
+    });
   }
 
   // Rule covered: resending, accepting and rejecting rules
@@ -128,36 +143,43 @@ export class ClaimService {
     if (
       claim.status === ClaimStatus.REJECTED &&
       !this.hasChangedSinceRejection(claim)
-    ) {
+    )
       throw new BadRequestException(
         'Change something before resubmitting this claim.',
       );
-    }
 
-    if (!claim.title) {
+    if (!claim.title)
       throw new BadRequestException('Add a title before sending.');
-    }
     const hasExpense = await this.expenseRepository.existsBy({ claimId });
-    if (!hasExpense) {
+    if (!hasExpense)
       throw new BadRequestException('Add at least one expense before sending.');
-    }
 
+    const statusBefore = claim.status;
     claim.status = ClaimStatus.SUBMITTED;
     claim.decidedById = null;
     claim.decidedAt = null;
     claim.rejectionReason = null;
-    return this.claimRepository.save(claim);
+    return this.saveWithHistory(claim, {
+      actor: currentUser,
+      action: ClaimEventAction.SENT,
+      statusBefore,
+    });
   }
 
   async approve(claimId: string, currentUser: User): Promise<Claim> {
     const claim = await this.findOneFor(claimId, currentUser);
     this.assertCanDecide(claim, currentUser);
 
+    const statusBefore = claim.status;
     claim.status = ClaimStatus.APPROVED;
     claim.decidedById = currentUser.userId;
     claim.decidedAt = new Date();
     claim.rejectionReason = null;
-    return this.claimRepository.save(claim);
+    return this.saveWithHistory(claim, {
+      actor: currentUser,
+      action: ClaimEventAction.APPROVED,
+      statusBefore,
+    });
   }
 
   // Rule 13: the reason is saved so the owner can see it.
@@ -165,11 +187,16 @@ export class ClaimService {
     const claim = await this.findOneFor(input.claimId, currentUser);
     this.assertCanDecide(claim, currentUser);
 
+    const statusBefore = claim.status;
     claim.status = ClaimStatus.REJECTED;
     claim.decidedById = currentUser.userId;
     claim.decidedAt = new Date();
     claim.rejectionReason = input.reason;
-    return this.claimRepository.save(claim);
+    return this.saveWithHistory(claim, {
+      actor: currentUser,
+      action: ClaimEventAction.REJECTED,
+      statusBefore,
+    });
   }
 
   // Rules 10, 11, 12: only a manager, only a sent claim, never their own.
@@ -187,13 +214,42 @@ export class ClaimService {
       );
   }
 
-  async markChange(claimId: string) {
-    await this.claimRepository.update({ claimId }, { updatedAt: new Date() });
+  async markChange(
+    manager: EntityManager,
+    claim: Claim,
+    actor: User,
+  ): Promise<void> {
+    await manager.update(
+      Claim,
+      { claimId: claim.claimId },
+      { updatedAt: new Date() },
+    );
+    await this.claimEventService.record(manager, {
+      claim,
+      actor,
+      action: ClaimEventAction.SAVED,
+      statusBefore: claim.status,
+    });
   }
 
   // True if the owner changed the claim (title or expenses) after the manager rejected it.
   hasChangedSinceRejection(claim: Claim): boolean {
     if (!claim.updatedAt || !claim.decidedAt) return false;
     return claim.updatedAt > claim.decidedAt;
+  }
+
+  private saveWithHistory(
+    claim: Claim,
+    change: {
+      actor: User;
+      action: ClaimEventAction;
+      statusBefore: ClaimStatus | null;
+    },
+  ): Promise<Claim> {
+    return this.dataSource.transaction(async (manager) => {
+      const saved = await manager.save(claim);
+      await this.claimEventService.record(manager, { claim: saved, ...change });
+      return saved;
+    });
   }
 }

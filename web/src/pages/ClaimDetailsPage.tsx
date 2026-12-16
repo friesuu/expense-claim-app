@@ -19,11 +19,13 @@ import { canDecideClaim, canEditClaim } from '../claim-workflow/permissions';
 import { StatusChip } from '../components/StatusChip';
 import { formatDateTime, formatDay, formatMoney } from '../format';
 import { useCurrentUser } from '../auth/useCurrentUser';
+import { ClaimHistory } from '../components/ClaimHistory';
 
 export function ClaimDetailsPage() {
   const { claimId = '' } = useParams();
   const { data, loading, error } = useQuery(ClaimDetailsQuery, {
     variables: { claimId },
+    fetchPolicy: 'cache-and-network',
   });
 
   const { currentUser } = useCurrentUser();
@@ -44,7 +46,7 @@ export function ClaimDetailsPage() {
     </Button>
   );
 
-  if (loading) {
+  if (loading && !data) {
     return <CircularProgress aria-label="Loading claim" />;
   }
 
@@ -168,6 +170,7 @@ export function ClaimDetailsPage() {
           </Table>
         )}
       </Stack>
+      <ClaimHistory events={claim.history} />
     </Stack>
   );
 }

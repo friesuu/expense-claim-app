@@ -57,6 +57,11 @@ enum ClaimEventAction {
   SENT
 }
 
+type ClaimPage {
+  items: [Claim!]!
+  totalCount: Int!
+}
+
 enum ClaimStatus {
   APPROVED
   DRAFT
@@ -108,7 +113,7 @@ type Mutation {
 
 type Query {
   claim(claimId: ID!): Claim!
-  claims(status: ClaimStatus): [Claim!]!
+  claims(page: Int! = 0, search: String, status: ClaimStatus): ClaimPage!
   expenseTypes: [ExpenseType!]!
   me: User!
 }

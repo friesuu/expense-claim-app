@@ -21,6 +21,8 @@ import { ExpenseService } from './expense/expense.service.js';
 import { UserService } from '../user/user.service.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { UserRole } from '../user/user-role.enum.js';
+import { ClaimEventService } from './event/claim-event-service.js';
+import { ClaimEvent } from './event/claim-event.entity.js';
 
 @Resolver(() => Claim)
 export class ClaimResolver {
@@ -28,6 +30,7 @@ export class ClaimResolver {
     private readonly claimService: ClaimService,
     private readonly expenseService: ExpenseService,
     private readonly userService: UserService,
+    private readonly claimEventService: ClaimEventService,
   ) {}
 
   @Mutation(() => Claim)
@@ -125,5 +128,10 @@ export class ClaimResolver {
   @ResolveField(() => Boolean)
   hasChangedSinceRejection(@Parent() claim: Claim): boolean {
     return this.claimService.hasChangedSinceRejection(claim);
+  }
+
+  @ResolveField(() => [ClaimEvent])
+  history(@Parent() claim: Claim): Promise<ClaimEvent[]> {
+    return this.claimEventService.findByClaim(claim.claimId);
   }
 }

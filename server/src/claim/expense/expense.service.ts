@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import BigNumber from 'bignumber.js';
 import { Expense } from './expense.entity.js';
 import { AddExpenseInput } from './dto/add-expense.input.js';
@@ -27,6 +27,7 @@ export class ExpenseService {
     private readonly expenseRepository: Repository<Expense>,
     private readonly claimService: ClaimService,
     private readonly expenseTypeService: ExpenseTypeService,
+    private readonly dataSource: DataSource,
   ) {}
 
   // All expenses of one claim, oldest date first.
@@ -49,24 +50,19 @@ export class ExpenseService {
     const expenseType = await this.expenseTypeService.findOne(
       input.expenseTypeId,
     );
-    if (!expenseType) {
-      throw new BadRequestException('Choose an expense type.');
-    }
-    if (!expenseType.isActive) {
+    if (!expenseType) throw new BadRequestException('Choose an expense type.');
+    if (!expenseType.isActive)
       throw new BadRequestException(
         'This expense type is no longer used. Choose another type.',
       );
-    }
 
     // Rule 7: not in the future (Malaysia time)
-    if (input.expenseDate > todayInMalaysia()) {
+    if (input.expenseDate > todayInMalaysia())
       throw new BadRequestException("The date can't be in the future.");
-    }
 
     // Rule 8: more than RM0.00
-    if (!new BigNumber(input.amount).isGreaterThan(0)) {
+    if (!new BigNumber(input.amount).isGreaterThan(0))
       throw new BadRequestException('Enter an amount more than RM0.00.');
-    }
 
     const expense = this.expenseRepository.create({
       claimId: claim.claimId,
@@ -76,16 +72,16 @@ export class ExpenseService {
       amount: input.amount,
     });
 
-    const saved = await this.expenseRepository.save(expense);
-    await this.claimService.markChange(claim.claimId);
-    return saved;
+    return this.dataSource.transaction(async (manager) => {
+      const saved = await manager.save(expense);
+      await this.claimService.markChange(manager, claim, currentUser);
+      return saved;
+    });
   }
 
   async remove(expenseId: string, currentUser: User): Promise<boolean> {
     const expense = await this.expenseRepository.findOneBy({ expenseId });
-    if (!expense) {
-      throw new NotFoundException('Expense not found.');
-    }
+    if (!expense) throw new NotFoundException('Expense not found.');
 
     // The same claim rules as adding
     const claim = await this.claimService.findOneFor(
@@ -94,8 +90,10 @@ export class ExpenseService {
     );
     this.claimService.assertCanEdit(claim, currentUser);
 
-    await this.expenseRepository.delete({ expenseId });
-    await this.claimService.markChange(claim.claimId);
+    await this.dataSource.transaction(async (manager) => {
+      await manager.delete(Expense, { expenseId });
+      await this.claimService.markChange(manager, claim, currentUser);
+    });
     return true;
   }
 

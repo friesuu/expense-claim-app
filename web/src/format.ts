@@ -24,3 +24,14 @@ export function formatDateTime(isoDateTime: string): string {
 export function formatDay(isoDay: string): string {
   return day.format(new Date(isoDay));
 }
+
+const dateAndTime = new Intl.DateTimeFormat('en-MY', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Kuala_Lumpur',
+});
+
+// A moment with its time, like a history row: "15 Dec 2026, 3:05 pm"
+export function formatDateAndTime(isoDateTime: string): string {
+  return dateAndTime.format(new Date(isoDateTime));
+}

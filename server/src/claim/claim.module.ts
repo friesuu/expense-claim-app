@@ -8,13 +8,23 @@ import { ExpenseResolver } from './expense/expense.resolver.js';
 import { ExpenseService } from './expense/expense.service.js';
 import { ExpenseTypeModule } from '../expense-type/expense-type.module.js';
 import { Expense } from './expense/expense.entity.js';
+import { ClaimEventResolver } from './event/claim-event.resolver.js';
+import { ClaimEventService } from './event/claim-event-service.js';
+import { ClaimEvent } from './event/claim-event.entity.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Claim, Expense]),
+    TypeOrmModule.forFeature([Claim, Expense, ClaimEvent]),
     UserModule,
     ExpenseTypeModule,
   ],
-  providers: [ClaimResolver, ClaimService, ExpenseResolver, ExpenseService],
+  providers: [
+    ClaimResolver,
+    ClaimService,
+    ExpenseResolver,
+    ExpenseService,
+    ClaimEventResolver,
+    ClaimEventService,
+  ],
 })
 export class ClaimModule {}

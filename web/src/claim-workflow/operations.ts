@@ -31,6 +31,18 @@ export const ClaimDetailsQuery = graphql(`
           typeName
         }
       }
+      history {
+        claimEventId
+        action
+        statusBefore
+        statusAfter
+        reason
+        createdAt
+        actor {
+          userId
+          name
+        }
+      }
     }
   }
 `);

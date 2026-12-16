@@ -12,6 +12,7 @@ export const client = new ApolloClient({
       Expense: { keyFields: ['expenseId'] },
       User: { keyFields: ['userId'] },
       ExpenseType: { keyFields: ['expenseTypeId'] },
+      ClaimEvent: { keyFields: ['claimEventId']}
     },
   }),
 });

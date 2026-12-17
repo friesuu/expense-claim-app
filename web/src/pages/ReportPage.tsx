@@ -2,6 +2,7 @@ import { useQuery } from '@apollo/client/react';
 import {
   Alert,
   Box,
+  Button,
   CircularProgress,
   Stack,
   Table,
@@ -19,6 +20,8 @@ import { formatMoney } from '../format';
 import { graphql } from '../gql';
 import type { MonthlyReportQuery } from '../gql/graphql';
 import { todayInMalaysia } from '../rules';
+import { useState } from 'react';
+import { downloadReportExcel } from '../report/exportReport';
 
 // Rules 31–35: approved claims for one month, added up by the server in two tables.
 const monthlyReportQuery = graphql(`
@@ -58,6 +61,7 @@ export function ReportPage() {
   // The month lives in the address (?month=2026-12), so refresh and Back keep it.
   // No month, or a broken one: this month in Malaysia time.
   const [searchParams, setSearchParams] = useSearchParams();
+  const [exportError, setExportError] = useState('');
   const thisMonth = todayInMalaysia().slice(0, 7); // "2026-12-17" → "2026-12"
   const asked = searchParams.get('month') ?? '';
   const month = MONTH_PATTERN.test(asked) ? asked : thisMonth;
@@ -74,6 +78,16 @@ export function ReportPage() {
 
   const report = data?.monthlyReport;
   const isEmpty = report?.byExpenseType.rows.length === 0;
+
+  async function handleExport() {
+    if (!report) return;
+    setExportError('');
+    try {
+      await downloadReportExcel(report);
+    } catch {
+      setExportError("Couldn't make the Excel file. Please try again.");
+    }
+  }
 
   return (
     <Stack spacing={3}>
@@ -99,7 +113,13 @@ export function ReportPage() {
           }}
           slotProps={{ textField: { size: 'small' } }}
         />
+
+        <Button variant="contained" onClick={handleExport} disabled={!report || isEmpty}>
+          Export to Excel
+        </Button>
       </Stack>
+
+      {exportError && <Alert severity="error">{exportError}</Alert>}
 
       {error ? (
         <Alert severity="error">{error.message}</Alert>

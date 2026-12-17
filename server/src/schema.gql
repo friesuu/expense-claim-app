@@ -99,6 +99,12 @@ input LoginInput {
   password: String!
 }
 
+type MonthlyReport {
+  byExpenseType: ReportTable!
+  byStaff: ReportTable!
+  month: String!
+}
+
 type Mutation {
   addExpense(input: AddExpenseInput!): Expense!
   approveClaim(claimId: ID!): Claim!
@@ -116,11 +122,29 @@ type Query {
   claims(page: Int! = 0, search: String, status: ClaimStatus): ClaimPage!
   expenseTypes: [ExpenseType!]!
   me: User!
+  monthlyReport(month: String!): MonthlyReport!
 }
 
 input RejectClaimInput {
   claimId: ID!
   reason: String!
+}
+
+type ReportRow {
+  """Expenses (by expense type) or claims (by staff member)"""
+  count: Int!
+  name: String!
+
+  """
+  RM, exact to the cent, e.g. "2074.75"
+  """
+  total: String!
+}
+
+type ReportTable {
+  count: Int!
+  rows: [ReportRow!]!
+  total: String!
 }
 
 input UpdateClaimInput {

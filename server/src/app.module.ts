@@ -10,6 +10,7 @@ import { ExpenseTypeModule } from './expense-type/expense-type.module.js';
 import { ClaimModule } from './claim/claim.module.js';
 import { UserModule } from './user/user.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ReportModule } from './report/report.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AuthModule } from './auth/auth.module.js';
     ClaimModule,
     UserModule,
     AuthModule,
+    ReportModule
   ],
   controllers: [AppController],
   providers: [AppService],

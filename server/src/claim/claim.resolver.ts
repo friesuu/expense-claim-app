@@ -8,21 +8,22 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { Roles } from '../auth/roles.decorator.js';
 import { CurrentUser } from '../user/current-use.decorator.js';
 import { User } from '../user/entities/user.entity.js';
-import { ClaimStatus } from './claim-status.enum.js';
+import { UserRole } from '../user/user-role.enum.js';
+import { UserService } from '../user/user.service.js';
 import { ClaimService } from './claim.service.js';
+import { ClaimListArgs } from './dto/claim-list.args.js';
+import { ClaimPage } from './dto/claim-page.js';
 import { CreateClaimInput } from './dto/create-claim.input.js';
 import { RejectClaimInput } from './dto/reject-claim.input.js';
 import { UpdateClaimInput } from './dto/update-claim.input.js';
 import { Claim } from './entities/claim.entity.js';
-import { Expense } from './expense/expense.entity.js';
-import { ExpenseService } from './expense/expense.service.js';
-import { UserService } from '../user/user.service.js';
-import { Roles } from '../auth/roles.decorator.js';
-import { UserRole } from '../user/user-role.enum.js';
 import { ClaimEventService } from './event/claim-event-service.js';
 import { ClaimEvent } from './event/claim-event.entity.js';
+import { Expense } from './expense/expense.entity.js';
+import { ExpenseService } from './expense/expense.service.js';
 
 @Resolver(() => Claim)
 export class ClaimResolver {
@@ -41,13 +42,9 @@ export class ClaimResolver {
     return this.claimService.create(input, currentUser);
   }
 
-  @Query(() => [Claim])
-  claims(
-    @CurrentUser() currentUser: User,
-    @Args('status', { type: () => ClaimStatus, nullable: true })
-    status?: ClaimStatus,
-  ): Promise<Claim[]> {
-    return this.claimService.findAllFor(currentUser, status);
+  @Query(() => ClaimPage)
+  claims(@CurrentUser() currentUser: User, @Args() args: ClaimListArgs): Promise<ClaimPage> {
+    return this.claimService.findPageFor(currentUser, args);
   }
 
   @Query(() => Claim)

@@ -26,7 +26,8 @@ type Documents = {
     "\n  mutation SendClaim($claimId: ID!) {\n    sendClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": typeof types.SendClaimDocument,
     "\n  mutation ApproveClaim($claimId: ID!) {\n    approveClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": typeof types.ApproveClaimDocument,
     "\n  mutation RejectClaim($input: RejectClaimInput!) {\n    rejectClaim(input: $input) {\n      claimId\n      status\n    }\n  }\n": typeof types.RejectClaimDocument,
-    "\n  query ClaimList($status: ClaimStatus) {\n    claims(status: $status) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      owner {\n        userId\n        name\n      }\n    }\n  }\n": typeof types.ClaimListDocument,
+    "\n  query ClaimList($page: Int!, $search: String, $status: ClaimStatus) {\n    claims(page: $page, search: $search, status: $status) {\n      totalCount\n      items {\n        claimId\n        title\n        status\n        total\n        createdAt\n        owner {\n          userId\n          name\n        }\n      }\n    }\n  }\n": typeof types.ClaimListDocument,
+    "\n  query MonthlyReport($month: String!) {\n    monthlyReport(month: $month) {\n      month\n      byExpenseType {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n      byStaff {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n    }\n  }\n": typeof types.MonthlyReportDocument,
 };
 const documents: Documents = {
     "\n    mutation Login ($input: LoginInput!) {\n        login(input: $input) {\n            userId\n            name\n            role\n        }\n    }\n": types.LoginDocument,
@@ -41,7 +42,8 @@ const documents: Documents = {
     "\n  mutation SendClaim($claimId: ID!) {\n    sendClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": types.SendClaimDocument,
     "\n  mutation ApproveClaim($claimId: ID!) {\n    approveClaim(claimId: $claimId) {\n      claimId\n      status\n    }\n  }\n": types.ApproveClaimDocument,
     "\n  mutation RejectClaim($input: RejectClaimInput!) {\n    rejectClaim(input: $input) {\n      claimId\n      status\n    }\n  }\n": types.RejectClaimDocument,
-    "\n  query ClaimList($status: ClaimStatus) {\n    claims(status: $status) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      owner {\n        userId\n        name\n      }\n    }\n  }\n": types.ClaimListDocument,
+    "\n  query ClaimList($page: Int!, $search: String, $status: ClaimStatus) {\n    claims(page: $page, search: $search, status: $status) {\n      totalCount\n      items {\n        claimId\n        title\n        status\n        total\n        createdAt\n        owner {\n          userId\n          name\n        }\n      }\n    }\n  }\n": types.ClaimListDocument,
+    "\n  query MonthlyReport($month: String!) {\n    monthlyReport(month: $month) {\n      month\n      byExpenseType {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n      byStaff {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n    }\n  }\n": types.MonthlyReportDocument,
 };
 
 /**
@@ -109,7 +111,11 @@ export function graphql(source: "\n  mutation RejectClaim($input: RejectClaimInp
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query ClaimList($status: ClaimStatus) {\n    claims(status: $status) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      owner {\n        userId\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  query ClaimList($status: ClaimStatus) {\n    claims(status: $status) {\n      claimId\n      title\n      status\n      total\n      createdAt\n      owner {\n        userId\n        name\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query ClaimList($page: Int!, $search: String, $status: ClaimStatus) {\n    claims(page: $page, search: $search, status: $status) {\n      totalCount\n      items {\n        claimId\n        title\n        status\n        total\n        createdAt\n        owner {\n          userId\n          name\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query ClaimList($page: Int!, $search: String, $status: ClaimStatus) {\n    claims(page: $page, search: $search, status: $status) {\n      totalCount\n      items {\n        claimId\n        title\n        status\n        total\n        createdAt\n        owner {\n          userId\n          name\n        }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MonthlyReport($month: String!) {\n    monthlyReport(month: $month) {\n      month\n      byExpenseType {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n      byStaff {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query MonthlyReport($month: String!) {\n    monthlyReport(month: $month) {\n      month\n      byExpenseType {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n      byStaff {\n        count\n        total\n        rows {\n          name\n          count\n          total\n        }\n      }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

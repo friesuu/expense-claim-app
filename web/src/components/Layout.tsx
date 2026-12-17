@@ -14,12 +14,15 @@ export function Layout() {
       <Box
         component="nav"
         aria-label="Main"
-        sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, p: 1, bgcolor: 'var(--ec-bg-sidebar)', borderRight: '1px solid var(--ec-border)' }}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, p: 1, bgcolor: 'var(--ec-bg-sidebar)', borderRight: '1px solid var(--ec-border)', position: { md: 'sticky' }, top: 0, height: { md: '100vh'}, overflowY: { md: 'auto' }}}
       >
         <Typography sx={{ fontWeight: 600, p: 1, mb: 1 }}>Expense Claims</Typography>
         <List disablePadding sx={{ display: 'grid', gap: '2px' }}>
           <ListItemButton component={NavLink} to="/claims" end>Claims</ListItemButton>
           <ListItemButton component={NavLink} to="/claims/new">New claim</ListItemButton>
+          {currentUser?.role === 'MANAGER' && (
+            <ListItemButton component={NavLink} to="/reports">Monthly report</ListItemButton>
+          )}
         </List>
         <Box sx={{ mt: 'auto', p: 1, display: 'grid', gap: 1 }}>
           <ThemeModeSelection />

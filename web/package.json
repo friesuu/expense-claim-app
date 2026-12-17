@@ -20,6 +20,7 @@
     "@mui/x-date-pickers": "9.18.0",
     "bignumber.js": "11.1.5",
     "dayjs": "^1.11.23",
+    "exceljs": "4.4.0",
     "graphql": "16.15.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

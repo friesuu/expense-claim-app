@@ -20,6 +20,9 @@ export function Layout() {
         <List disablePadding sx={{ display: 'grid', gap: '2px' }}>
           <ListItemButton component={NavLink} to="/claims" end>Claims</ListItemButton>
           <ListItemButton component={NavLink} to="/claims/new">New claim</ListItemButton>
+          {currentUser?.role === 'MANAGER' && (
+            <ListItemButton component={NavLink} to="/reports">Monthly report</ListItemButton>
+          )}
         </List>
         <Box sx={{ mt: 'auto', p: 1, display: 'grid', gap: 1 }}>
           <ThemeModeSelection />

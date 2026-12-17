@@ -120,24 +120,12 @@ export class ClaimService {
   // Rules 3, 9 and 15: only the owner can change a claim, and only while it's a draft or rejected.
   // Throws if the change isn't allowed; does nothing if it is.
   assertCanEdit(claim: Claim, user: User): void {
-    if (claim.ownerId !== user.userId)
-      throw new ForbiddenException(
-        'Only the person who made this claim can change or send it.',
-      );
-    if (claim.status === ClaimStatus.SUBMITTED)
-      throw new BadRequestException(
-        "This claim is waiting for a manager and can't be changed.",
-      );
-    if (claim.status === ClaimStatus.APPROVED)
-      throw new BadRequestException(
-        "This claim has been approved and can't be changed.",
-      );
+    if (claim.ownerId !== user.userId) throw new ForbiddenException('Only the person who made this claim can change or send it.');
+    if (claim.status === ClaimStatus.SUBMITTED) throw new BadRequestException("This claim is waiting for a manager and can't be changed.");
+    if (claim.status === ClaimStatus.APPROVED) throw new BadRequestException("This claim has been approved and can't be changed.");
   }
 
-  async updateTitle(
-    input: UpdateClaimInput,
-    currentUser: User,
-  ): Promise<Claim> {
+  async updateTitle(input: UpdateClaimInput, currentUser: User): Promise<Claim> {
     const claim = await this.findOneFor(input.claimId, currentUser);
     this.assertCanEdit(claim, currentUser);
 
@@ -160,19 +148,11 @@ export class ClaimService {
     const claim = await this.findOneFor(claimId, currentUser);
     this.assertCanEdit(claim, currentUser); // owner only; not already sent or approved
 
-    if (
-      claim.status === ClaimStatus.REJECTED &&
-      !this.hasChangedSinceRejection(claim)
-    )
-      throw new BadRequestException(
-        'Change something before resubmitting this claim.',
-      );
+    if (claim.status === ClaimStatus.REJECTED && !this.hasChangedSinceRejection(claim)) throw new BadRequestException('Change something before resubmitting this claim.',);
 
-    if (!claim.title)
-      throw new BadRequestException('Add a title before sending.');
+    if (!claim.title) throw new BadRequestException('Add a title before sending.');
     const hasExpense = await this.expenseRepository.existsBy({ claimId });
-    if (!hasExpense)
-      throw new BadRequestException('Add at least one expense before sending.');
+    if (!hasExpense) throw new BadRequestException('Add at least one expense before sending.');
 
     const statusBefore = claim.status;
     claim.status = ClaimStatus.SUBMITTED;
@@ -222,23 +202,12 @@ export class ClaimService {
   // Rules 10, 11, 12: only a manager, only a sent claim, never their own.
   // Throws if the decision isn't allowed; does nothing if it is.
   private assertCanDecide(claim: Claim, user: User): void {
-    if (user.role !== UserRole.MANAGER)
-      throw new ForbiddenException("You can't do this");
-    if (claim.status !== ClaimStatus.SUBMITTED)
-      throw new BadRequestException(
-        'Only sent claims can be approved or rejected.',
-      );
-    if (claim.ownerId === user.userId)
-      throw new ForbiddenException(
-        "You can't approve or reject your own claim.",
-      );
+    if (user.role !== UserRole.MANAGER) throw new ForbiddenException("You can't do this");
+    if (claim.status !== ClaimStatus.SUBMITTED) throw new BadRequestException('Only sent claims can be approved or rejected.');
+    if (claim.ownerId === user.userId) throw new ForbiddenException("You can't approve or reject your own claim.");
   }
 
-  async markChange(
-    manager: EntityManager,
-    claim: Claim,
-    actor: User,
-  ): Promise<void> {
+  async markChange(manager: EntityManager, claim: Claim, actor: User): Promise<void> {
     await manager.update(
       Claim,
       { claimId: claim.claimId },

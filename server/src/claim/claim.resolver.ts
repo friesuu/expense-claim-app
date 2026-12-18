@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import {
   Args,
   ID,
+  Int,
   Mutation,
   Parent,
   Query,
@@ -43,7 +44,10 @@ export class ClaimResolver {
   }
 
   @Query(() => ClaimPage)
-  claims(@CurrentUser() currentUser: User, @Args() args: ClaimListArgs): Promise<ClaimPage> {
+  claims(
+    @CurrentUser() currentUser: User,
+    @Args() args: ClaimListArgs,
+  ): Promise<ClaimPage> {
     return this.claimService.findPageFor(currentUser, args);
   }
 
@@ -53,6 +57,12 @@ export class ClaimResolver {
     @CurrentUser() currentUser: User,
   ): Promise<Claim> {
     return this.claimService.findOneFor(claimId, currentUser);
+  }
+
+  @Roles(UserRole.MANAGER)
+  @Query(() => Int)
+  waitingDecisionsCount(@CurrentUser() currentUser: User): Promise<number> {
+    return this.claimService.countWaitingClaim(currentUser);
   }
 
   @ResolveField(() => [Expense])
@@ -107,9 +117,7 @@ export class ClaimResolver {
   @ResolveField(() => User)
   async owner(@Parent() claim: Claim): Promise<User> {
     const owner = await this.userService.findOne(claim.ownerId);
-    if (!owner) {
-      throw new NotFoundException('Owner not found.'); // can't happen: the database's foreign key guarantees an owner
-    }
+    if (!owner) throw new NotFoundException('Owner not found.'); // can't happen: the database's foreign key guarantees an owner
     return owner;
   }
 

@@ -20,7 +20,7 @@ import { ReportModule } from './report/report.module.js';
     ClaimModule,
     UserModule,
     AuthModule,
-    ReportModule
+    ReportModule,
   ],
   controllers: [AppController],
   providers: [AppService],

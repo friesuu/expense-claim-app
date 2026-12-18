@@ -47,6 +47,12 @@ export const ClaimDetailsQuery = graphql(`
   }
 `);
 
+export const WaitingDecisionsCountQuery = graphql (`
+  query WaitingDecisionsCount {
+    waitingDecisionsCount
+  }  
+`)
+
 export const ExpenseTypesQuery = graphql(`
   query ExpenseTypes {
     expenseTypes {
@@ -121,6 +127,6 @@ export function invalidateClaimLists(cache: ApolloCache) {
 }
 
 export const refreshClaimsAfterMutation = {
-  refetchQueries: [ClaimDetailsQuery],
+  refetchQueries: [ClaimDetailsQuery, WaitingDecisionsCountQuery],
   update: invalidateClaimLists,
 };

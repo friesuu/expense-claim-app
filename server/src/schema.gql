@@ -123,6 +123,7 @@ type Query {
   expenseTypes: [ExpenseType!]!
   me: User!
   monthlyReport(month: String!): MonthlyReport!
+  waitingDecisionsCount: Int!
 }
 
 input RejectClaimInput {

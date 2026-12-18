@@ -69,7 +69,11 @@ export class ReportService {
     const grandTotal = rawRows.find((row) => row.is_grand_total);
     const rows = rawRows
       .filter((row) => !row.is_grand_total)
-      .map((row) => ({ name: row.name ?? '', count: row.count, total: row.total }));
+      .map((row) => ({
+        name: row.name ?? '',
+        count: row.count,
+        total: row.total,
+      }));
 
     return {
       rows,

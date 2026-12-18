@@ -26,9 +26,8 @@ export class RolesGuard implements CanActivate {
 
     const user: User | undefined =
       GqlExecutionContext.create(context).getContext().req.actingUser;
-    if (!user || !allowedRoles.includes(user.role)) {
+    if (!user || !allowedRoles.includes(user.role))
       throw new ForbiddenException(FORBIDDEN_MESSAGE);
-    }
     return true;
   }
 }

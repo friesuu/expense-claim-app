@@ -1,8 +1,9 @@
-import { NavLink, Outlet, useMatch } from 'react-router';
 import { Box, List, ListItemButton, Typography } from '@mui/material';
-import { ThemeModeSelection } from './ThemeModeSelection';
-import { LogoutButton } from './LogoutButton';
+import { NavLink, Outlet, useMatch } from 'react-router';
 import { useCurrentUser } from '../auth/useCurrentUser';
+import { LogoutButton } from './LogoutButton';
+import { ThemeModeSelection } from './ThemeModeSelection';
+import { WaitingDecisionsCount } from './WaitingDecisionsCount';
 
 // Notion-style shell: sidebar on the left, the current page on the right.
 export function Layout() {
@@ -23,6 +24,7 @@ export function Layout() {
           {currentUser?.role === 'MANAGER' && (
             <ListItemButton component={NavLink} to="/reports">Monthly report</ListItemButton>
           )}
+          <WaitingDecisionsCount/>
         </List>
         <Box sx={{ mt: 'auto', p: 1, display: 'grid', gap: 1 }}>
           <ThemeModeSelection />

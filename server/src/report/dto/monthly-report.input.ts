@@ -6,7 +6,9 @@ export class ReportRow {
   @Field(() => String)
   name!: string;
 
-  @Field(() => Int, { description: 'Expenses (by expense type) or claims (by staff member)' })
+  @Field(() => Int, {
+    description: 'Expenses (by expense type) or claims (by staff member)',
+  })
   count!: number;
 
   @Field(() => String, { description: 'RM, exact to the cent, e.g. "2074.75"' })
